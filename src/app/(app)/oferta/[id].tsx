@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ehErroDaApi } from '@/api/erro-da-api';
 import { useAcoesDaOferta, useOferta, type Oferta } from '@/api/ofertas';
 import { BarraDeAcao } from '@/components/app/barra-de-acao';
+import { BuscaDoItem } from '@/components/app/comum/busca-do-item';
 import { useSemSinal } from '@/fila/conexao';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -24,7 +25,8 @@ export default function TelaDaOferta(): ReactNode {
   useKeepAwake();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { oferta, carregando } = useOferta(id);
+  const busca = useOferta(id);
+  const oferta = busca.situacao === 'encontrado' ? busca.item : null;
   const { visualizar, aceitar, recusar } = useAcoesDaOferta(id);
   const [escolhendoMotivo, setEscolhendoMotivo] = useState(false);
   const agora = useRelogio();
@@ -41,12 +43,15 @@ export default function TelaDaOferta(): ReactNode {
     }, []),
   );
 
-  // O mutate do TanStack Query tem identidade estável: visualiza uma vez ao abrir a oferta.
+  // O mutate do TanStack Query tem identidade estável: visualiza uma vez, quando a oferta aparece
+  // ainda valendo (enquanto o Início é lido de novo, ela não está na tela e não conta como vista;
+  // expirada, não vibra nem marca).
   const { mutate: marcarComoVista } = visualizar;
   useEffect(() => {
+    if (!valendo) return;
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
     marcarComoVista();
-  }, [id, marcarComoVista]);
+  }, [valendo, id, marcarComoVista]);
 
   const fechar = useCallback(() => (router.canGoBack() ? router.back() : router.replace('/')), [router]);
   const decidida = aceitar.isSuccess || recusar.isSuccess;
@@ -54,7 +59,13 @@ export default function TelaDaOferta(): ReactNode {
     if (decidida) fechar();
   }, [decidida, fechar]);
 
-  if (carregando) return <Fundo />;
+  if (busca.situacao === 'buscando' || busca.situacao === 'falhou') {
+    return (
+      <Fundo>
+        <BuscaDoItem busca={busca} oQue="a oferta" rotuloDoVoltar="Voltar ao início" aoVoltar={fechar} />
+      </Fundo>
+    );
+  }
   const erro = aceitar.error ?? recusar.error;
   if (oferta === null || erro !== null || segundosRestantes(oferta.expiraEm, agora) === 0) {
     return <Indisponivel motivo={motivoDoFim(oferta, erro, agora)} aoVoltar={fechar} />;

@@ -3,8 +3,9 @@ import { useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAcoesDaRota, type FormaRecebida, type Parada, type ParteDoRecebimento } from '@/api/rota';
-import { useInicio } from '@/api/turno';
+import { useItemDoInicio } from '@/api/item-do-inicio';
 import { BarraDeAcao } from '@/components/app/barra-de-acao';
+import { BuscaDoItem } from '@/components/app/comum/busca-do-item';
 import { ErroDaAcao } from '@/components/app/rota/acoes-comuns';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -79,11 +80,35 @@ function avisoAntesDeEnviar(itens: readonly ParteDoRecebimento[], previsto: stri
  */
 export default function TelaDePagamento(): ReactNode {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const parada = useInicio().data?.rotaAtiva?.paradas.find((item) => item.entregaId === id) ?? null;
-  if (parada === null) return <Fundo />;
-  const modo = modoDaTela(parada);
-  if (modo === null) return <SemPagamento />;
-  return <Formulario parada={parada} modo={modo} />;
+  const router = useRouter();
+  const busca = useItemDoInicio(
+    (inicio) => inicio.rotaAtiva?.paradas.find((item) => item.entregaId === id) ?? null,
+  );
+  if (busca.situacao === 'nao_encontrado') {
+    return (
+      <Aviso
+        titulo="Parada não encontrada"
+        texto="Esta entrega não está mais na sua rota. Volte e confira a rota."
+      />
+    );
+  }
+  if (busca.situacao !== 'encontrado') {
+    return (
+      <Fundo>
+        <BuscaDoItem busca={busca} oQue="a parada" rotuloDoVoltar="Voltar" aoVoltar={() => router.back()} />
+      </Fundo>
+    );
+  }
+  const modo = modoDaTela(busca.item);
+  if (modo === null) {
+    return (
+      <Aviso
+        titulo="Nada a registrar agora"
+        texto="O pagamento desta parada não pode mais ser registrado nem corrigido."
+      />
+    );
+  }
+  return <Formulario parada={busca.item} modo={modo} />;
 }
 
 type Modo = 'registrar' | 'corrigir';
@@ -95,15 +120,13 @@ function modoDaTela(parada: Parada): Modo | null {
   return null;
 }
 
-function SemPagamento(): ReactNode {
+function Aviso({ titulo, texto }: { readonly titulo: string; readonly texto: string }): ReactNode {
   const router = useRouter();
   return (
     <Fundo>
       <View className="flex-1 gap-2 px-4 py-6">
-        <Text variante="titulo">Nada a registrar agora</Text>
-        <Text variante="secundario">
-          O pagamento desta parada não pode mais ser registrado nem corrigido.
-        </Text>
+        <Text variante="titulo">{titulo}</Text>
+        <Text variante="secundario">{texto}</Text>
       </View>
       <BarraDeAcao>
         <Button variante="fantasma" onPress={() => router.back()}>

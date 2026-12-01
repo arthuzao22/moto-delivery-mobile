@@ -2,17 +2,17 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { novaChave } from './chave';
 import { api } from './cliente';
 import { dadosDe } from './executar';
-import { useInicio, type Inicio } from './turno';
+import { useItemDoInicio, type ItemDoInicio } from './item-do-inicio';
+import type { Inicio } from './turno';
 
 export type Oferta = Inicio['ofertas'][number];
 
-/** A oferta vem do /app/inicio (que já está em cache): nada de cópia própria do estado. */
-export function useOferta(id: string): { oferta: Oferta | null; carregando: boolean } {
-  const inicio = useInicio();
-  return {
-    oferta: inicio.data?.ofertas.find((oferta) => oferta.id === id) ?? null,
-    carregando: inicio.isPending,
-  };
+/**
+ * A oferta vem do /app/inicio: nada de cópia própria do estado. A tela abre pelo socket ou pelo
+ * push antes de o Início em cache ter a oferta nova; sem ela no cache, o Início é lido de novo.
+ */
+export function useOferta(id: string): ItemDoInicio<Oferta> {
+  return useItemDoInicio((inicio) => inicio.ofertas.find((oferta) => oferta.id === id) ?? null);
 }
 
 const comId = (id: string, prefixo: string) => ({

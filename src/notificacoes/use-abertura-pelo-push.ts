@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { moduloDeNotificacoes } from './push';
@@ -17,16 +18,20 @@ function ofertaDoToque(toque: ToqueNoPush | null): string | null {
 /**
  * Tocar no push abre a tela certa (documento 05 §4.3): a oferta vai direto para a tela da oferta;
  * os demais avisos abrem o Início, que lê a situação de novo. Vale também quando o toque abriu o
- * app. No Expo Go não há push, e o módulo nem é carregado.
+ * app. No Expo Go não há push, e o módulo nem é carregado. Como no socket, o Início já começa a ser
+ * lido de novo; quem garante a resposta nova (pedida depois de abrir) é a tela da oferta.
  */
 export function useAberturaPeloPush(): void {
+  const clienteDeConsultas = useQueryClient();
   const router = useRouter();
 
   useEffect(() => {
     let cancelar = (): void => undefined;
     const abrir = (toque: ToqueNoPush | null): void => {
       const id = ofertaDoToque(toque);
-      if (id !== null) router.push({ pathname: '/oferta/[id]', params: { id } });
+      if (id === null) return;
+      void clienteDeConsultas.invalidateQueries({ queryKey: ['inicio'] });
+      router.push({ pathname: '/oferta/[id]', params: { id } });
     };
     const ouvir = async (): Promise<void> => {
       const notificacoes = await moduloDeNotificacoes();
@@ -38,5 +43,5 @@ export function useAberturaPeloPush(): void {
     };
     void ouvir().catch(() => undefined);
     return () => cancelar();
-  }, [router]);
+  }, [clienteDeConsultas, router]);
 }
