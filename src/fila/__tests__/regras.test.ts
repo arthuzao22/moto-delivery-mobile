@@ -67,6 +67,7 @@ function inicio(
       modoOferta: 'manual',
       motivoCancelamento: null,
       exigeCodigoColeta: false,
+      gpsParadoDesde: null,
       criadoEm: '2026-11-22T10:00:00.000Z',
       acoesPermitidas: [],
       paradas,

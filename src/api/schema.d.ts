@@ -614,7 +614,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** A empresa ajusta as políticas (ausência, dinheiro, comprovante, fatura) */
+        /** A empresa ajusta as políticas (ausência, dinheiro, comprovante, fatura). grupoMotoboysId é obsoleto e ignorado */
         patch: operations["parcerias.atualizarPoliticas"];
         trace?: never;
     };
@@ -720,6 +720,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/parcerias/{id}/motoboys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Motoboys vinculados à parceria. A empresa vê cadastro e quem vinculou; o restaurante, só os que pode atribuir (parceria ativa, cadastro ativo) */
+        get: operations["parcerias.motoboys"];
+        /** A empresa define a lista inteira de motoboys vinculados (parceria ativa ou suspensa). O restaurante só atribui a eles */
+        put: operations["parcerias.definirMotoboys"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/app/vinculos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Restaurantes que veem a localização do motoboy durante o turno (parcerias ativas em que está vinculado) */
+        get: operations["app.vinculos"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/app/localizacao": {
         parameters: {
             query?: never;
@@ -729,7 +764,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Lote de até 100 pontos, só com turno aberto (422 turno_fechado); precisão pior que 100 m é descartada */
+        /** Lote de até 100 pontos; cada ponto vai para o turno e a rota do seu registradoEm. Descartados: precisão pior que 100 m, hora mais de 24 h atrás ou 2 min à frente, ou fora de qualquer turno. 422 turno_fechado só quando nenhum ponto cai em turno */
         post: operations["localizacao.registrarLote"];
         delete?: never;
         options?: never;
@@ -1278,7 +1313,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Motoboys disponíveis (turno aberto, sem rota) da empresa da parceria */
+        /** Motoboys vinculados à parceria e disponíveis agora (turno aberto, sem rota). Sem vinculado, lista vazia: só a central atribui */
         get: operations["distribuicao.motoboysDisponiveis"];
         put?: never;
         post?: never;
@@ -1295,7 +1330,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Mapa do restaurante: pedidos em aberto (com destino) e motoboys das rotas em andamento desses pedidos, com a última posição */
+        /** Mapa do restaurante: pedidos em aberto (com destino), motoboys das rotas desses pedidos (posição do aceite em diante) e os vinculados (status; posição só disponível ou com pedido dele) */
         get: operations["distribuicao.mapa"];
         put?: never;
         post?: never;
@@ -1346,7 +1381,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Trajeto da rota dos pedidos do restaurante: GPS percorrido, distância, tempo e o planejado */
+        /** Trajeto da rota dos pedidos do restaurante: distância percorrida, tempo e o planejado. A trilha gravada não sai (percorrido.pontos sempre vazio) */
         get: operations["distribuicao.trajeto"];
         put?: never;
         post?: never;
@@ -6466,12 +6501,6 @@ export interface operations {
                                 /** @enum {string} */
                                 comprovanteExigido: "nenhum" | "foto" | "codigo" | "assinatura";
                                 exigirCodigoColeta: boolean;
-                                /** @description Motoboys dedicados ao restaurante; null = todos. O restaurante vê só o id */
-                                grupoMotoboys: {
-                                    /** Format: uuid */
-                                    id: string;
-                                    nome: string | null;
-                                } | null;
                                 /** @enum {string} */
                                 periodoFatura: "semanal" | "quinzenal" | "mensal";
                                 diasVencimento: number;
@@ -6484,8 +6513,8 @@ export interface operations {
                             encerradaEm: string | null;
                             /** Format: date-time */
                             criadaEm: string;
-                            /** @description O painel só mostra estes botões */
-                            acoesPermitidas: ("aceitar" | "recusar" | "suspender" | "reativar" | "encerrar")[];
+                            /** @description O painel só mostra estes botões. vincular_motoboys: a empresa edita os vinculados (PUT /parcerias/:id/motoboys); ver_motoboys: pode ler a lista (GET /parcerias/:id/motoboys) */
+                            acoesPermitidas: ("aceitar" | "recusar" | "suspender" | "reativar" | "encerrar" | "vincular_motoboys" | "ver_motoboys")[];
                         }[];
                         meta: {
                             /** @description Repasse em ?cursor= para a próxima página */
@@ -6664,12 +6693,6 @@ export interface operations {
                                 /** @enum {string} */
                                 comprovanteExigido: "nenhum" | "foto" | "codigo" | "assinatura";
                                 exigirCodigoColeta: boolean;
-                                /** @description Motoboys dedicados ao restaurante; null = todos. O restaurante vê só o id */
-                                grupoMotoboys: {
-                                    /** Format: uuid */
-                                    id: string;
-                                    nome: string | null;
-                                } | null;
                                 /** @enum {string} */
                                 periodoFatura: "semanal" | "quinzenal" | "mensal";
                                 diasVencimento: number;
@@ -6682,8 +6705,8 @@ export interface operations {
                             encerradaEm: string | null;
                             /** Format: date-time */
                             criadaEm: string;
-                            /** @description O painel só mostra estes botões */
-                            acoesPermitidas: ("aceitar" | "recusar" | "suspender" | "reativar" | "encerrar")[];
+                            /** @description O painel só mostra estes botões. vincular_motoboys: a empresa edita os vinculados (PUT /parcerias/:id/motoboys); ver_motoboys: pode ler a lista (GET /parcerias/:id/motoboys) */
+                            acoesPermitidas: ("aceitar" | "recusar" | "suspender" | "reativar" | "encerrar" | "vincular_motoboys" | "ver_motoboys")[];
                         };
                     };
                 };
@@ -6788,12 +6811,6 @@ export interface operations {
                                 /** @enum {string} */
                                 comprovanteExigido: "nenhum" | "foto" | "codigo" | "assinatura";
                                 exigirCodigoColeta: boolean;
-                                /** @description Motoboys dedicados ao restaurante; null = todos. O restaurante vê só o id */
-                                grupoMotoboys: {
-                                    /** Format: uuid */
-                                    id: string;
-                                    nome: string | null;
-                                } | null;
                                 /** @enum {string} */
                                 periodoFatura: "semanal" | "quinzenal" | "mensal";
                                 diasVencimento: number;
@@ -6806,8 +6823,8 @@ export interface operations {
                             encerradaEm: string | null;
                             /** Format: date-time */
                             criadaEm: string;
-                            /** @description O painel só mostra estes botões */
-                            acoesPermitidas: ("aceitar" | "recusar" | "suspender" | "reativar" | "encerrar")[];
+                            /** @description O painel só mostra estes botões. vincular_motoboys: a empresa edita os vinculados (PUT /parcerias/:id/motoboys); ver_motoboys: pode ler a lista (GET /parcerias/:id/motoboys) */
+                            acoesPermitidas: ("aceitar" | "recusar" | "suspender" | "reativar" | "encerrar" | "vincular_motoboys" | "ver_motoboys")[];
                         };
                     };
                 };
@@ -6877,6 +6894,10 @@ export interface operations {
                     periodoFatura?: "semanal" | "quinzenal" | "mensal";
                     diasVencimento?: number;
                     observacoes?: string | null;
+                    /**
+                     * @deprecated
+                     * @description Obsoleto: aceito e ignorado. Use PUT /parcerias/:id/motoboys
+                     */
                     grupoMotoboysId?: string | null;
                 };
             };
@@ -6915,12 +6936,6 @@ export interface operations {
                                 /** @enum {string} */
                                 comprovanteExigido: "nenhum" | "foto" | "codigo" | "assinatura";
                                 exigirCodigoColeta: boolean;
-                                /** @description Motoboys dedicados ao restaurante; null = todos. O restaurante vê só o id */
-                                grupoMotoboys: {
-                                    /** Format: uuid */
-                                    id: string;
-                                    nome: string | null;
-                                } | null;
                                 /** @enum {string} */
                                 periodoFatura: "semanal" | "quinzenal" | "mensal";
                                 diasVencimento: number;
@@ -6933,8 +6948,8 @@ export interface operations {
                             encerradaEm: string | null;
                             /** Format: date-time */
                             criadaEm: string;
-                            /** @description O painel só mostra estes botões */
-                            acoesPermitidas: ("aceitar" | "recusar" | "suspender" | "reativar" | "encerrar")[];
+                            /** @description O painel só mostra estes botões. vincular_motoboys: a empresa edita os vinculados (PUT /parcerias/:id/motoboys); ver_motoboys: pode ler a lista (GET /parcerias/:id/motoboys) */
+                            acoesPermitidas: ("aceitar" | "recusar" | "suspender" | "reativar" | "encerrar" | "vincular_motoboys" | "ver_motoboys")[];
                         };
                     };
                 };
@@ -7048,12 +7063,6 @@ export interface operations {
                                 /** @enum {string} */
                                 comprovanteExigido: "nenhum" | "foto" | "codigo" | "assinatura";
                                 exigirCodigoColeta: boolean;
-                                /** @description Motoboys dedicados ao restaurante; null = todos. O restaurante vê só o id */
-                                grupoMotoboys: {
-                                    /** Format: uuid */
-                                    id: string;
-                                    nome: string | null;
-                                } | null;
                                 /** @enum {string} */
                                 periodoFatura: "semanal" | "quinzenal" | "mensal";
                                 diasVencimento: number;
@@ -7066,8 +7075,8 @@ export interface operations {
                             encerradaEm: string | null;
                             /** Format: date-time */
                             criadaEm: string;
-                            /** @description O painel só mostra estes botões */
-                            acoesPermitidas: ("aceitar" | "recusar" | "suspender" | "reativar" | "encerrar")[];
+                            /** @description O painel só mostra estes botões. vincular_motoboys: a empresa edita os vinculados (PUT /parcerias/:id/motoboys); ver_motoboys: pode ler a lista (GET /parcerias/:id/motoboys) */
+                            acoesPermitidas: ("aceitar" | "recusar" | "suspender" | "reativar" | "encerrar" | "vincular_motoboys" | "ver_motoboys")[];
                         };
                     };
                 };
@@ -7181,12 +7190,6 @@ export interface operations {
                                 /** @enum {string} */
                                 comprovanteExigido: "nenhum" | "foto" | "codigo" | "assinatura";
                                 exigirCodigoColeta: boolean;
-                                /** @description Motoboys dedicados ao restaurante; null = todos. O restaurante vê só o id */
-                                grupoMotoboys: {
-                                    /** Format: uuid */
-                                    id: string;
-                                    nome: string | null;
-                                } | null;
                                 /** @enum {string} */
                                 periodoFatura: "semanal" | "quinzenal" | "mensal";
                                 diasVencimento: number;
@@ -7199,8 +7202,8 @@ export interface operations {
                             encerradaEm: string | null;
                             /** Format: date-time */
                             criadaEm: string;
-                            /** @description O painel só mostra estes botões */
-                            acoesPermitidas: ("aceitar" | "recusar" | "suspender" | "reativar" | "encerrar")[];
+                            /** @description O painel só mostra estes botões. vincular_motoboys: a empresa edita os vinculados (PUT /parcerias/:id/motoboys); ver_motoboys: pode ler a lista (GET /parcerias/:id/motoboys) */
+                            acoesPermitidas: ("aceitar" | "recusar" | "suspender" | "reativar" | "encerrar" | "vincular_motoboys" | "ver_motoboys")[];
                         };
                     };
                 };
@@ -7314,12 +7317,6 @@ export interface operations {
                                 /** @enum {string} */
                                 comprovanteExigido: "nenhum" | "foto" | "codigo" | "assinatura";
                                 exigirCodigoColeta: boolean;
-                                /** @description Motoboys dedicados ao restaurante; null = todos. O restaurante vê só o id */
-                                grupoMotoboys: {
-                                    /** Format: uuid */
-                                    id: string;
-                                    nome: string | null;
-                                } | null;
                                 /** @enum {string} */
                                 periodoFatura: "semanal" | "quinzenal" | "mensal";
                                 diasVencimento: number;
@@ -7332,8 +7329,8 @@ export interface operations {
                             encerradaEm: string | null;
                             /** Format: date-time */
                             criadaEm: string;
-                            /** @description O painel só mostra estes botões */
-                            acoesPermitidas: ("aceitar" | "recusar" | "suspender" | "reativar" | "encerrar")[];
+                            /** @description O painel só mostra estes botões. vincular_motoboys: a empresa edita os vinculados (PUT /parcerias/:id/motoboys); ver_motoboys: pode ler a lista (GET /parcerias/:id/motoboys) */
+                            acoesPermitidas: ("aceitar" | "recusar" | "suspender" | "reativar" | "encerrar" | "vincular_motoboys" | "ver_motoboys")[];
                         };
                     };
                 };
@@ -7447,12 +7444,6 @@ export interface operations {
                                 /** @enum {string} */
                                 comprovanteExigido: "nenhum" | "foto" | "codigo" | "assinatura";
                                 exigirCodigoColeta: boolean;
-                                /** @description Motoboys dedicados ao restaurante; null = todos. O restaurante vê só o id */
-                                grupoMotoboys: {
-                                    /** Format: uuid */
-                                    id: string;
-                                    nome: string | null;
-                                } | null;
                                 /** @enum {string} */
                                 periodoFatura: "semanal" | "quinzenal" | "mensal";
                                 diasVencimento: number;
@@ -7465,8 +7456,8 @@ export interface operations {
                             encerradaEm: string | null;
                             /** Format: date-time */
                             criadaEm: string;
-                            /** @description O painel só mostra estes botões */
-                            acoesPermitidas: ("aceitar" | "recusar" | "suspender" | "reativar" | "encerrar")[];
+                            /** @description O painel só mostra estes botões. vincular_motoboys: a empresa edita os vinculados (PUT /parcerias/:id/motoboys); ver_motoboys: pode ler a lista (GET /parcerias/:id/motoboys) */
+                            acoesPermitidas: ("aceitar" | "recusar" | "suspender" | "reativar" | "encerrar" | "vincular_motoboys" | "ver_motoboys")[];
                         };
                     };
                 };
@@ -7580,12 +7571,6 @@ export interface operations {
                                 /** @enum {string} */
                                 comprovanteExigido: "nenhum" | "foto" | "codigo" | "assinatura";
                                 exigirCodigoColeta: boolean;
-                                /** @description Motoboys dedicados ao restaurante; null = todos. O restaurante vê só o id */
-                                grupoMotoboys: {
-                                    /** Format: uuid */
-                                    id: string;
-                                    nome: string | null;
-                                } | null;
                                 /** @enum {string} */
                                 periodoFatura: "semanal" | "quinzenal" | "mensal";
                                 diasVencimento: number;
@@ -7598,8 +7583,8 @@ export interface operations {
                             encerradaEm: string | null;
                             /** Format: date-time */
                             criadaEm: string;
-                            /** @description O painel só mostra estes botões */
-                            acoesPermitidas: ("aceitar" | "recusar" | "suspender" | "reativar" | "encerrar")[];
+                            /** @description O painel só mostra estes botões. vincular_motoboys: a empresa edita os vinculados (PUT /parcerias/:id/motoboys); ver_motoboys: pode ler a lista (GET /parcerias/:id/motoboys) */
+                            acoesPermitidas: ("aceitar" | "recusar" | "suspender" | "reativar" | "encerrar" | "vincular_motoboys" | "ver_motoboys")[];
                         };
                     };
                 };
@@ -7728,12 +7713,6 @@ export interface operations {
                                 /** @enum {string} */
                                 comprovanteExigido: "nenhum" | "foto" | "codigo" | "assinatura";
                                 exigirCodigoColeta: boolean;
-                                /** @description Motoboys dedicados ao restaurante; null = todos. O restaurante vê só o id */
-                                grupoMotoboys: {
-                                    /** Format: uuid */
-                                    id: string;
-                                    nome: string | null;
-                                } | null;
                                 /** @enum {string} */
                                 periodoFatura: "semanal" | "quinzenal" | "mensal";
                                 diasVencimento: number;
@@ -7746,8 +7725,8 @@ export interface operations {
                             encerradaEm: string | null;
                             /** Format: date-time */
                             criadaEm: string;
-                            /** @description O painel só mostra estes botões */
-                            acoesPermitidas: ("aceitar" | "recusar" | "suspender" | "reativar" | "encerrar")[];
+                            /** @description O painel só mostra estes botões. vincular_motoboys: a empresa edita os vinculados (PUT /parcerias/:id/motoboys); ver_motoboys: pode ler a lista (GET /parcerias/:id/motoboys) */
+                            acoesPermitidas: ("aceitar" | "recusar" | "suspender" | "reativar" | "encerrar" | "vincular_motoboys" | "ver_motoboys")[];
                         };
                     };
                 };
@@ -7790,6 +7769,281 @@ export interface operations {
             };
             /** @description Regra de negócio recusou (regra_violada e códigos específicos) */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "parcerias.motoboys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            /** Format: uuid */
+                            motoboyId: string;
+                            nome: string;
+                            apelido: string | null;
+                            /** @enum {string} */
+                            disponibilidade: "offline" | "disponivel" | "ocupado" | "pausa";
+                            /**
+                             * @description Só para a empresa da parceria (o restaurante não recebe)
+                             * @enum {string}
+                             */
+                            statusCadastro?: "pendente_documentos" | "ativo" | "bloqueado" | "inativo";
+                            /**
+                             * Format: date-time
+                             * @description Só para a empresa da parceria (o restaurante não recebe)
+                             */
+                            vinculadoEm?: string;
+                            /** @description Só para a empresa da parceria (o restaurante não recebe). Null: vínculo da carga inicial (antigo grupo dedicado) */
+                            vinculadoPor?: {
+                                nome: string;
+                            } | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Não encontrado, ou de outra organização */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "parcerias.definirMotoboys": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Chave única por ação (8 a 100 caracteres). Repetir com o mesmo corpo devolve a mesma resposta. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Lista inteira: quem não estiver nela deixa de estar vinculado. Vazia desfaz todos */
+                    motoboyIds: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            /** Format: uuid */
+                            motoboyId: string;
+                            nome: string;
+                            apelido: string | null;
+                            /** @enum {string} */
+                            disponibilidade: "offline" | "disponivel" | "ocupado" | "pausa";
+                            /**
+                             * @description Só para a empresa da parceria (o restaurante não recebe)
+                             * @enum {string}
+                             */
+                            statusCadastro?: "pendente_documentos" | "ativo" | "bloqueado" | "inativo";
+                            /**
+                             * Format: date-time
+                             * @description Só para a empresa da parceria (o restaurante não recebe)
+                             */
+                            vinculadoEm?: string;
+                            /** @description Só para a empresa da parceria (o restaurante não recebe). Null: vínculo da carga inicial (antigo grupo dedicado) */
+                            vinculadoPor?: {
+                                nome: string;
+                            } | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Dados inválidos (validacao, json_invalido) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Não encontrado, ou de outra organização */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Estado alterado por outra requisição */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Regra de negócio recusou (regra_violada e códigos específicos) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "app.vinculos": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Versão do app (x.y.z). Abaixo da mínima, 426 app_desatualizado com detalhes.versaoMinima. */
+                "X-App-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            /** Format: uuid */
+                            restauranteId: string;
+                            nome: string;
+                            /** Format: date-time */
+                            vinculadoEm: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Dados inválidos (validacao, json_invalido) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description X-App-Version abaixo da mínima */
+            426: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -11146,6 +11400,8 @@ export interface operations {
                             modoOferta: string;
                             motivoCancelamento: string | null;
                             exigeCodigoColeta: boolean;
+                            /** @description Último sinal antes do GPS parar com a rota em andamento (5 min sem posição); null com o GPS em dia */
+                            gpsParadoDesde: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("marcar_pronta" | "voltar_a_montar" | "ofertar" | "devolver_oferta" | "aceitar" | "chegar_coleta" | "sair_para_entrega" | "finalizar" | "cancelar")[];
@@ -11247,6 +11503,8 @@ export interface operations {
                             modoOferta: string;
                             motivoCancelamento: string | null;
                             exigeCodigoColeta: boolean;
+                            /** @description Último sinal antes do GPS parar com a rota em andamento (5 min sem posição); null com o GPS em dia */
+                            gpsParadoDesde: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("marcar_pronta" | "voltar_a_montar" | "ofertar" | "devolver_oferta" | "aceitar" | "chegar_coleta" | "sair_para_entrega" | "finalizar" | "cancelar")[];
@@ -11364,6 +11622,8 @@ export interface operations {
                             modoOferta: string;
                             motivoCancelamento: string | null;
                             exigeCodigoColeta: boolean;
+                            /** @description Último sinal antes do GPS parar com a rota em andamento (5 min sem posição); null com o GPS em dia */
+                            gpsParadoDesde: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("marcar_pronta" | "voltar_a_montar" | "ofertar" | "devolver_oferta" | "aceitar" | "chegar_coleta" | "sair_para_entrega" | "finalizar" | "cancelar")[];
@@ -11568,6 +11828,8 @@ export interface operations {
                             modoOferta: string;
                             motivoCancelamento: string | null;
                             exigeCodigoColeta: boolean;
+                            /** @description Último sinal antes do GPS parar com a rota em andamento (5 min sem posição); null com o GPS em dia */
+                            gpsParadoDesde: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("marcar_pronta" | "voltar_a_montar" | "ofertar" | "devolver_oferta" | "aceitar" | "chegar_coleta" | "sair_para_entrega" | "finalizar" | "cancelar")[];
@@ -11689,6 +11951,8 @@ export interface operations {
                             modoOferta: string;
                             motivoCancelamento: string | null;
                             exigeCodigoColeta: boolean;
+                            /** @description Último sinal antes do GPS parar com a rota em andamento (5 min sem posição); null com o GPS em dia */
+                            gpsParadoDesde: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("marcar_pronta" | "voltar_a_montar" | "ofertar" | "devolver_oferta" | "aceitar" | "chegar_coleta" | "sair_para_entrega" | "finalizar" | "cancelar")[];
@@ -11809,6 +12073,8 @@ export interface operations {
                             modoOferta: string;
                             motivoCancelamento: string | null;
                             exigeCodigoColeta: boolean;
+                            /** @description Último sinal antes do GPS parar com a rota em andamento (5 min sem posição); null com o GPS em dia */
+                            gpsParadoDesde: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("marcar_pronta" | "voltar_a_montar" | "ofertar" | "devolver_oferta" | "aceitar" | "chegar_coleta" | "sair_para_entrega" | "finalizar" | "cancelar")[];
@@ -12027,6 +12293,8 @@ export interface operations {
                             modoOferta: string;
                             motivoCancelamento: string | null;
                             exigeCodigoColeta: boolean;
+                            /** @description Último sinal antes do GPS parar com a rota em andamento (5 min sem posição); null com o GPS em dia */
+                            gpsParadoDesde: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("marcar_pronta" | "voltar_a_montar" | "ofertar" | "devolver_oferta" | "aceitar" | "chegar_coleta" | "sair_para_entrega" | "finalizar" | "cancelar")[];
@@ -12155,6 +12423,8 @@ export interface operations {
                             modoOferta: string;
                             motivoCancelamento: string | null;
                             exigeCodigoColeta: boolean;
+                            /** @description Último sinal antes do GPS parar com a rota em andamento (5 min sem posição); null com o GPS em dia */
+                            gpsParadoDesde: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("marcar_pronta" | "voltar_a_montar" | "ofertar" | "devolver_oferta" | "aceitar" | "chegar_coleta" | "sair_para_entrega" | "finalizar" | "cancelar")[];
@@ -12267,7 +12537,6 @@ export interface operations {
                             id: string;
                             nome: string;
                             apelido: string | null;
-                            telefone: string;
                         }[];
                     };
                 };
@@ -12368,6 +12637,26 @@ export interface operations {
                                 rotaId: string;
                                 rotaCodigo: string;
                                 rotaStatus: string;
+                                /** @description Só do aceite da rota em diante */
+                                posicao: {
+                                    lat: number;
+                                    lng: number;
+                                    /** Format: date-time */
+                                    registradoEm: string;
+                                } | null;
+                            }[];
+                            /** @description Motoboys vinculados ao restaurante pela empresa, ao vivo durante o turno deles */
+                            vinculados: {
+                                /** Format: uuid */
+                                motoboyId: string;
+                                nome: string;
+                                apelido: string | null;
+                                /**
+                                 * @description ocupado também quando está em rota de outro restaurante (sem rota nem pedidos)
+                                 * @enum {string}
+                                 */
+                                disponibilidade: "offline" | "disponivel" | "ocupado" | "pausa";
+                                /** @description Só disponível, com ponto de depois que ficou disponível no turno aberto; ocupado com pedido deste restaurante, do aceite em diante. Null nos demais casos (ocupado com pedido de outro, pausa, offline) */
                                 posicao: {
                                     lat: number;
                                     lng: number;
@@ -12445,6 +12734,8 @@ export interface operations {
                             modoOferta: string;
                             motivoCancelamento: string | null;
                             exigeCodigoColeta: boolean;
+                            /** @description Último sinal antes do GPS parar com a rota em andamento (5 min sem posição); null com o GPS em dia */
+                            gpsParadoDesde: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("marcar_pronta" | "voltar_a_montar" | "ofertar" | "devolver_oferta" | "aceitar" | "chegar_coleta" | "sair_para_entrega" | "finalizar" | "cancelar")[];
@@ -12562,6 +12853,8 @@ export interface operations {
                             modoOferta: string;
                             motivoCancelamento: string | null;
                             exigeCodigoColeta: boolean;
+                            /** @description Último sinal antes do GPS parar com a rota em andamento (5 min sem posição); null com o GPS em dia */
+                            gpsParadoDesde: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("marcar_pronta" | "voltar_a_montar" | "ofertar" | "devolver_oferta" | "aceitar" | "chegar_coleta" | "sair_para_entrega" | "finalizar" | "cancelar")[];
@@ -12783,6 +13076,8 @@ export interface operations {
                             modoOferta: string;
                             motivoCancelamento: string | null;
                             exigeCodigoColeta: boolean;
+                            /** @description Último sinal antes do GPS parar com a rota em andamento (5 min sem posição); null com o GPS em dia */
+                            gpsParadoDesde: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("marcar_pronta" | "voltar_a_montar" | "ofertar" | "devolver_oferta" | "aceitar" | "chegar_coleta" | "sair_para_entrega" | "finalizar" | "cancelar")[];
@@ -13001,6 +13296,8 @@ export interface operations {
                             modoOferta: string;
                             motivoCancelamento: string | null;
                             exigeCodigoColeta: boolean;
+                            /** @description Último sinal antes do GPS parar com a rota em andamento (5 min sem posição); null com o GPS em dia */
+                            gpsParadoDesde: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("marcar_pronta" | "voltar_a_montar" | "ofertar" | "devolver_oferta" | "aceitar" | "chegar_coleta" | "sair_para_entrega" | "finalizar" | "cancelar")[];
@@ -13129,6 +13426,8 @@ export interface operations {
                             modoOferta: string;
                             motivoCancelamento: string | null;
                             exigeCodigoColeta: boolean;
+                            /** @description Último sinal antes do GPS parar com a rota em andamento (5 min sem posição); null com o GPS em dia */
+                            gpsParadoDesde: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("marcar_pronta" | "voltar_a_montar" | "ofertar" | "devolver_oferta" | "aceitar" | "chegar_coleta" | "sair_para_entrega" | "finalizar" | "cancelar")[];
@@ -13262,6 +13561,8 @@ export interface operations {
                             modoOferta: string;
                             motivoCancelamento: string | null;
                             exigeCodigoColeta: boolean;
+                            /** @description Último sinal antes do GPS parar com a rota em andamento (5 min sem posição); null com o GPS em dia */
+                            gpsParadoDesde: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("marcar_pronta" | "voltar_a_montar" | "ofertar" | "devolver_oferta" | "aceitar" | "chegar_coleta" | "sair_para_entrega" | "finalizar" | "cancelar")[];
@@ -13439,6 +13740,8 @@ export interface operations {
                             modoOferta: string;
                             motivoCancelamento: string | null;
                             exigeCodigoColeta: boolean;
+                            /** @description Último sinal antes do GPS parar com a rota em andamento (5 min sem posição); null com o GPS em dia */
+                            gpsParadoDesde: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("marcar_pronta" | "voltar_a_montar" | "ofertar" | "devolver_oferta" | "aceitar" | "chegar_coleta" | "sair_para_entrega" | "finalizar" | "cancelar")[];
@@ -13613,6 +13916,8 @@ export interface operations {
                             modoOferta: string;
                             motivoCancelamento: string | null;
                             exigeCodigoColeta: boolean;
+                            /** @description Último sinal antes do GPS parar com a rota em andamento (5 min sem posição); null com o GPS em dia */
+                            gpsParadoDesde: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("marcar_pronta" | "voltar_a_montar" | "ofertar" | "devolver_oferta" | "aceitar" | "chegar_coleta" | "sair_para_entrega" | "finalizar" | "cancelar")[];
@@ -13792,6 +14097,8 @@ export interface operations {
                             modoOferta: string;
                             motivoCancelamento: string | null;
                             exigeCodigoColeta: boolean;
+                            /** @description Último sinal antes do GPS parar com a rota em andamento (5 min sem posição); null com o GPS em dia */
+                            gpsParadoDesde: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("marcar_pronta" | "voltar_a_montar" | "ofertar" | "devolver_oferta" | "aceitar" | "chegar_coleta" | "sair_para_entrega" | "finalizar" | "cancelar")[];
@@ -13971,6 +14278,8 @@ export interface operations {
                             modoOferta: string;
                             motivoCancelamento: string | null;
                             exigeCodigoColeta: boolean;
+                            /** @description Último sinal antes do GPS parar com a rota em andamento (5 min sem posição); null com o GPS em dia */
+                            gpsParadoDesde: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("marcar_pronta" | "voltar_a_montar" | "ofertar" | "devolver_oferta" | "aceitar" | "chegar_coleta" | "sair_para_entrega" | "finalizar" | "cancelar")[];
@@ -14150,6 +14459,8 @@ export interface operations {
                             modoOferta: string;
                             motivoCancelamento: string | null;
                             exigeCodigoColeta: boolean;
+                            /** @description Último sinal antes do GPS parar com a rota em andamento (5 min sem posição); null com o GPS em dia */
+                            gpsParadoDesde: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("marcar_pronta" | "voltar_a_montar" | "ofertar" | "devolver_oferta" | "aceitar" | "chegar_coleta" | "sair_para_entrega" | "finalizar" | "cancelar")[];
@@ -14452,6 +14763,8 @@ export interface operations {
                             modoOferta: string;
                             motivoCancelamento: string | null;
                             exigeCodigoColeta: boolean;
+                            /** @description Último sinal antes do GPS parar com a rota em andamento (5 min sem posição); null com o GPS em dia */
+                            gpsParadoDesde: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("marcar_pronta" | "voltar_a_montar" | "ofertar" | "devolver_oferta" | "aceitar" | "chegar_coleta" | "sair_para_entrega" | "finalizar" | "cancelar")[];
@@ -14632,6 +14945,8 @@ export interface operations {
                             modoOferta: string;
                             motivoCancelamento: string | null;
                             exigeCodigoColeta: boolean;
+                            /** @description Último sinal antes do GPS parar com a rota em andamento (5 min sem posição); null com o GPS em dia */
+                            gpsParadoDesde: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("marcar_pronta" | "voltar_a_montar" | "ofertar" | "devolver_oferta" | "aceitar" | "chegar_coleta" | "sair_para_entrega" | "finalizar" | "cancelar")[];
@@ -14817,6 +15132,8 @@ export interface operations {
                             modoOferta: string;
                             motivoCancelamento: string | null;
                             exigeCodigoColeta: boolean;
+                            /** @description Último sinal antes do GPS parar com a rota em andamento (5 min sem posição); null com o GPS em dia */
+                            gpsParadoDesde: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("marcar_pronta" | "voltar_a_montar" | "ofertar" | "devolver_oferta" | "aceitar" | "chegar_coleta" | "sair_para_entrega" | "finalizar" | "cancelar")[];
@@ -14997,6 +15314,8 @@ export interface operations {
                             modoOferta: string;
                             motivoCancelamento: string | null;
                             exigeCodigoColeta: boolean;
+                            /** @description Último sinal antes do GPS parar com a rota em andamento (5 min sem posição); null com o GPS em dia */
+                            gpsParadoDesde: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("marcar_pronta" | "voltar_a_montar" | "ofertar" | "devolver_oferta" | "aceitar" | "chegar_coleta" | "sair_para_entrega" | "finalizar" | "cancelar")[];
@@ -22496,6 +22815,8 @@ export interface operations {
                                 modoOferta: string;
                                 motivoCancelamento: string | null;
                                 exigeCodigoColeta: boolean;
+                                /** @description Último sinal antes do GPS parar com a rota em andamento (5 min sem posição); null com o GPS em dia */
+                                gpsParadoDesde: string | null;
                                 /** Format: date-time */
                                 criadoEm: string;
                                 acoesPermitidas: ("marcar_pronta" | "voltar_a_montar" | "ofertar" | "devolver_oferta" | "aceitar" | "chegar_coleta" | "sair_para_entrega" | "finalizar" | "cancelar")[];

@@ -30,7 +30,7 @@ app/
 | Início | `home` | O que fazer agora |
 | Caixa | `wallet` | Dinheiro dos clientes que está com ele |
 | Extrato | `receipt` | Quanto ganhou e por quê |
-| Perfil | `user` | Conta, documentos, aparência |
+| Perfil | `user` | Conta, restaurantes que veem a localização (`GET /app/vinculos`), documentos, aparência |
 
 **Durante uma rota**, a tab bar continua visível, mas o Início ocupa a tela com a parada atual. Notificações levam direto à tela certa (deep link `motodelivery://oferta/:id`).
 

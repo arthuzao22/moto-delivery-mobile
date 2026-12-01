@@ -28,6 +28,11 @@ export function diaLocal(data: Date): string {
   return `${data.getFullYear()}-${doisDigitos(data.getMonth() + 1)}-${doisDigitos(data.getDate())}`;
 }
 
+/** Instante ISO → "30/11/2026", no dia do calendário do celular (não no dia UTC). */
+export function formatarDataDoInstante(instante: string): string {
+  return formatarData(diaLocal(new Date(instante)));
+}
+
 /** Os últimos N dias até hoje, inclusive: o período padrão do extrato. */
 export function ultimosDias(quantos: number, hoje: Date): { de: string; ate: string } {
   return { de: diaLocal(new Date(hoje.getTime() - (quantos - 1) * MS_POR_DIA)), ate: diaLocal(hoje) };

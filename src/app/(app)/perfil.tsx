@@ -1,15 +1,31 @@
-import { Building2, Mail, Moon, Server, Smartphone, Sun, type LucideIcon } from 'lucide-react-native';
+import {
+  AlertTriangle,
+  Building2,
+  Mail,
+  MapPinOff,
+  Moon,
+  Server,
+  Smartphone,
+  Store,
+  Sun,
+  type LucideIcon,
+} from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { BASE_DA_API, VERSAO_DO_APP } from '@/api/cliente';
+import { ehErroDaApi } from '@/api/erro-da-api';
 import { useEu } from '@/api/eu';
+import { useVinculos } from '@/api/vinculos';
 import { TelaDeAba } from '@/components/app/barra-de-abas';
 import { BarraDeAcao } from '@/components/app/barra-de-acao';
+import { EstadoVazio } from '@/components/app/comum/estado-vazio';
 import { Secao } from '@/components/app/comum/secao';
 import { FaixaDoTopo } from '@/components/app/faixa-do-topo';
 import { Button } from '@/components/ui/button';
 import { Card, LinhaDoCard } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
+import { formatarDataDoInstante } from '@/lib/datas';
 import { PREFERENCIAS_DE_TEMA, type PreferenciaDeTema } from '@/lib/preferencia-de-tema';
 import { useCores, useTema } from '@/lib/provedor-de-tema';
 import { cn } from '@/lib/utils';
@@ -28,16 +44,31 @@ function iniciais(nome: string): string {
   return `${partes[0]?.[0] ?? ''}${partes.length > 1 ? (partes.at(-1)?.[0] ?? '') : ''}`.toUpperCase();
 }
 
-/** Perfil (documento 02 §1): conta, aparência, diagnóstico e o sair, disponível também em rota. */
+/**
+ * Perfil (documento 02 §1): conta, quem vê a localização, aparência, diagnóstico e o sair,
+ * disponível também em rota.
+ */
 export default function Perfil(): ReactNode {
   const eu = useEu();
+  const vinculos = useVinculos();
   const { sair } = useSessao();
   const [saindo, setSaindo] = useState(false);
   const nome = eu.data?.usuario.nome ?? '';
   return (
     <TelaDeAba>
       <FaixaDoTopo titulo="Perfil" />
-      <ScrollView contentContainerClassName="gap-5 px-4 py-6">
+      <ScrollView
+        contentContainerClassName="gap-5 px-4 py-6"
+        refreshControl={
+          <RefreshControl
+            refreshing={vinculos.isRefetching}
+            onRefresh={() => {
+              void eu.refetch();
+              void vinculos.refetch();
+            }}
+          />
+        }
+      >
         <View className="items-center gap-2 py-2">
           <View className="h-20 w-20 items-center justify-center rounded-full border border-border bg-secondary">
             <Text className="font-bold text-2xl text-heading">{iniciais(nome)}</Text>
@@ -50,6 +81,13 @@ export default function Perfil(): ReactNode {
             <Linha icone={Mail} rotulo="E-mail" valor={eu.data?.usuario.email ?? ''} primeira />
             <Linha icone={Building2} rotulo="Empresa" valor={eu.data?.organizacaoAtiva?.nome ?? ''} />
           </Card>
+        </Secao>
+        <Secao titulo="Restaurantes que veem sua localização">
+          <Text variante="secundario">
+            Os vinculados veem enquanto você está disponível no turno. O restaurante de cada pedido vê do
+            aceite até a entrega.
+          </Text>
+          <Vinculos consulta={vinculos} />
         </Secao>
         <Secao titulo="Aparência">
           <SeletorDeTema />
@@ -101,6 +139,44 @@ function Linha(props: {
         </Text>
       </View>
     </LinhaDoCard>
+  );
+}
+
+/** Transparência (LGPD): os restaurantes parceiros que veem a localização do motoboy no turno. */
+function Vinculos({ consulta }: { readonly consulta: ReturnType<typeof useVinculos> }): ReactNode {
+  const cores = useCores();
+  if (consulta.isPending) return <Skeleton className="h-16" />;
+  if (consulta.isError) {
+    const texto = ehErroDaApi(consulta.error) ? consulta.error.message : 'Puxe a tela para tentar de novo.';
+    return <EstadoVazio icone={AlertTriangle} titulo="Não deu para carregar os restaurantes" texto={texto} />;
+  }
+  if (consulta.data.length === 0) {
+    return (
+      <EstadoVazio
+        icone={MapPinOff}
+        titulo="Nenhum restaurante vinculado"
+        texto="Sua empresa vê sua localização durante o turno, e o restaurante de cada pedido, do aceite até a entrega."
+      />
+    );
+  }
+  return (
+    <Card>
+      {consulta.data.map((vinculo, indice) => (
+        <LinhaDoCard
+          key={vinculo.restauranteId}
+          primeira={indice === 0}
+          className="flex-row items-center gap-3"
+        >
+          <Store color={cores.muted} size={TAMANHO_DO_ICONE} strokeWidth={2} />
+          <View className="flex-1">
+            <Text numberOfLines={1}>{vinculo.nome}</Text>
+            <Text variante="secundario" className="text-xs">
+              desde {formatarDataDoInstante(vinculo.vinculadoEm)}
+            </Text>
+          </View>
+        </LinhaDoCard>
+      ))}
+    </Card>
   );
 }
 
