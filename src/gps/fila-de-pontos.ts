@@ -128,3 +128,39 @@ export function pontoDe(
     ...(bateriaPct === null ? {} : { bateriaPct }),
   };
 }
+
+/**
+ * Intervalo mínimo entre dois pontos guardados. Um pouco abaixo dos 15 s pedidos ao GPS: o Android
+ * entrega "a cada 15 s" com variação de milissegundos para menos, e um corte em 15 s exatos jogaria
+ * fora metade dos pontos (buracos de 30 s na trilha).
+ */
+export const INTERVALO_ENTRE_PONTOS_MS = 14_000;
+
+export interface Afinados<T> {
+  readonly mantidos: T[];
+  /** Instante do último ponto mantido (ou o de antes, se nenhum foi mantido). */
+  readonly ultimoGuardadoEm: number | null;
+}
+
+/**
+ * Guarda no máximo um ponto a cada ~15 s, pelo instante do próprio ponto. O iOS não tem intervalo de
+ * tempo e, sem distância mínima, manda vários pontos por segundo. Fica sempre o primeiro ponto que
+ * passa do intervalo, então a trilha nunca tem buraco maior que o intervalo mais o espaço entre dois
+ * pontos do GPS. Ponto mais antigo que o último guardado (relógio do aparelho voltou) é mantido e
+ * vira a nova referência: senão o GPS ficaria mudo até o relógio alcançar a hora antiga.
+ */
+export function afinar<T extends { readonly timestamp: number }>(
+  locais: readonly T[],
+  ultimoGuardadoEm: number | null,
+  intervaloMs = INTERVALO_ENTRE_PONTOS_MS,
+): Afinados<T> {
+  const mantidos: T[] = [];
+  let ultimo = ultimoGuardadoEm;
+  for (const local of locais) {
+    if (ultimo === null || local.timestamp < ultimo || local.timestamp - ultimo >= intervaloMs) {
+      mantidos.push(local);
+      ultimo = local.timestamp;
+    }
+  }
+  return { mantidos, ultimoGuardadoEm: ultimo };
+}

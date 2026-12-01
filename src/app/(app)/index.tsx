@@ -1,13 +1,15 @@
-import { useEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useRouter } from 'expo-router';
 import { Linking, ScrollView, View } from 'react-native';
 import { ehErroDaApi } from '@/api/erro-da-api';
 import {
+  EconomiaDeBateria,
   PermissaoDeLocalizacao,
   useAcoesDoTurno,
   useInicio,
   type Inicio as DadosDoInicio,
 } from '@/api/turno';
+import { AvisoDeEconomiaDeBateria } from '@/components/app/aviso-de-economia-de-bateria';
 import { AvisoDeConflito } from '@/components/app/aviso-de-sinal';
 import { TelaDeAba } from '@/components/app/barra-de-abas';
 import { BarraDeAcao } from '@/components/app/barra-de-acao';
@@ -21,7 +23,9 @@ import { FaixaDoTopo } from '@/components/app/faixa-do-topo';
 import { NOME_DO_PRODUTO } from '@/lib/marca';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { iniciarRastreamento, segundoPlanoDisponivel, situacaoDaPermissao } from '@/gps/rastreamento';
+import { AVISO_DE_BATERIA } from '@/gps/aviso-de-bateria';
+import { abrirEconomiaDeBateria } from '@/gps/economia-de-bateria';
+import { segundoPlanoDisponivel } from '@/gps/rastreamento';
 
 type Estado = EstadoDoTurno;
 
@@ -41,24 +45,30 @@ const PERMISSAO: Readonly<Record<PermissaoDeLocalizacao['situacao'], string>> = 
     'Permita a localização "o tempo todo" nos Ajustes: assim a central te vê mesmo com a tela apagada. Só enquanto o turno estiver aberto.',
 };
 
-/** Mensagem do último erro de uma ação do turno, com o caminho para os Ajustes quando é permissão. */
-function mensagemDoErro(erro: unknown): { texto: string; ajustes: boolean } | null {
+/** Para onde o botão do erro leva: os Ajustes do app, a economia de bateria ou lugar nenhum. */
+type CaminhoDoErro = 'ajustes' | 'bateria' | null;
+
+/** Mensagem do último erro de uma ação do turno, com o caminho para resolver quando é do aparelho. */
+function mensagemDoErro(erro: unknown): { texto: string; caminho: CaminhoDoErro } | null {
   if (erro === null || erro === undefined) return null;
-  if (erro instanceof PermissaoDeLocalizacao) return { texto: PERMISSAO[erro.situacao], ajustes: true };
-  return { texto: ehErroDaApi(erro) ? erro.message : 'Não deu certo. Tente de novo.', ajustes: false };
+  if (erro instanceof PermissaoDeLocalizacao) return { texto: PERMISSAO[erro.situacao], caminho: 'ajustes' };
+  if (erro instanceof EconomiaDeBateria) {
+    return { texto: `Para abrir o turno: ${AVISO_DE_BATERIA.texto}`, caminho: 'bateria' };
+  }
+  return { texto: ehErroDaApi(erro) ? erro.message : 'Não deu certo. Tente de novo.', caminho: null };
 }
 
 export default function Inicio(): ReactNode {
   const inicio = useInicio();
   const estado = inicio.data === undefined ? null : estadoDo(inicio.data);
-  useGpsDoTurnoAberto(estado !== null && estado !== 'sem_turno');
   const rota = inicio.data?.rotaAtiva ?? null;
   if (estado === 'em_rota' && rota !== null) {
     return (
       <TelaDeAba>
         <FaixaDoTopo titulo={NOME_DO_PRODUTO} />
-        <View className="px-4 pt-4 empty:hidden">
+        <View className="gap-4 px-4 pt-4 empty:hidden">
           <AvisoDeConflito />
+          <AvisoDeEconomiaDeBateria turnoAberto />
         </View>
         <TelaDaRota rota={rota} />
       </TelaDeAba>
@@ -69,6 +79,7 @@ export default function Inicio(): ReactNode {
       <FaixaDoTopo titulo={NOME_DO_PRODUTO} />
       <ScrollView contentContainerClassName="gap-4 px-4 py-6">
         <AvisoDeConflito />
+        <AvisoDeEconomiaDeBateria turnoAberto={estado !== null && estado !== 'sem_turno'} />
         <CabecalhoDoDia />
         <MetricasDoDia />
         <Conteudo consulta={inicio} estado={estado} />
@@ -77,17 +88,6 @@ export default function Inicio(): ReactNode {
       {estado === null || estado === 'em_rota' ? null : <Acoes estado={estado} />}
     </TelaDeAba>
   );
-}
-
-/** Abriu o app com o turno aberto: religa o GPS (o sistema pode ter encerrado o serviço). */
-function useGpsDoTurnoAberto(turnoAberto: boolean): void {
-  useEffect(() => {
-    if (!turnoAberto) return;
-    const religar = async (): Promise<void> => {
-      if ((await situacaoDaPermissao()) === 'ok') await iniciarRastreamento();
-    };
-    void religar().catch(() => undefined);
-  }, [turnoAberto]);
 }
 
 function Conteudo({
@@ -130,7 +130,7 @@ function Acoes({ estado }: { readonly estado: Estado }): ReactNode {
   const erro = mensagemDoErro(abrir.error ?? disponibilidade.error ?? encerrar.error);
   return (
     <BarraDeAcao>
-      {erro === null ? null : <AvisoDeErro texto={erro.texto} ajustes={erro.ajustes} />}
+      {erro === null ? null : <AvisoDeErro texto={erro.texto} caminho={erro.caminho} />}
       {estado === 'sem_turno' ? (
         <>
           <Button disabled={ocupado} onPress={() => abrir.mutate()}>
@@ -175,13 +175,24 @@ function OfertaAberta({ id, paradas }: { readonly id: string; readonly paradas: 
   );
 }
 
-function AvisoDeErro({ texto, ajustes }: { readonly texto: string; readonly ajustes: boolean }): ReactNode {
+function AvisoDeErro({
+  texto,
+  caminho,
+}: {
+  readonly texto: string;
+  readonly caminho: CaminhoDoErro;
+}): ReactNode {
   return (
     <View accessibilityLiveRegion="polite" className="gap-3 rounded-2xl border border-destructive p-4">
       <Text className="text-destructive">{texto}</Text>
-      {ajustes ? (
+      {caminho === 'ajustes' ? (
         <Button variante="contorno" onPress={() => void Linking.openSettings()}>
           <Text>Abrir Ajustes</Text>
+        </Button>
+      ) : null}
+      {caminho === 'bateria' ? (
+        <Button variante="contorno" onPress={() => void abrirEconomiaDeBateria()}>
+          <Text>{AVISO_DE_BATERIA.botao}</Text>
         </Button>
       ) : null}
     </View>

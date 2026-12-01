@@ -4,17 +4,25 @@ import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 import { Platform } from 'react-native';
 import { enviarPendentes, guardarPontos } from './envio';
-import { pontoDe } from './fila-de-pontos';
+import { afinar, INTERVALO_ENTRE_PONTOS_MS, pontoDe } from './fila-de-pontos';
+import { deveReligar, type Momento } from './religar';
 
 export const TAREFA_DO_GPS = 'gps-do-turno';
 
-/** Um ponto a cada 15 s ou 30 m (documento 04 M2); a M8 ajusta pela bateria medida em campo. */
+/**
+ * Um ponto a cada 15 s, por tempo e não por distância: na entrega o motoboy fica parado (no portão,
+ * subindo o prédio) e, com um mínimo de metros, nenhum ponto chegaria e a central acharia que o GPS
+ * morreu. O Android respeita o intervalo; o iOS não tem intervalo e manda vários pontos por segundo
+ * (juntados pelo `deferredUpdatesInterval`), então `afinar` guarda no máximo um a cada ~15 s.
+ */
 const INTERVALO_MS = 15_000;
-const DISTANCIA_M = 30;
+const DISTANCIA_M = 0;
 const ENVIO_MINIMO_MS = 15_000;
 const CEM = 100;
 
 let ultimoEnvio = 0;
+/** Instante (ms) do último ponto guardado; zera se o sistema recriar o contexto JS (só sobra um ponto). */
+let ultimoGuardadoEm: number | null = null;
 let assinaturaNoExpoGo: Location.LocationSubscription | null = null;
 
 async function bateriaPct(): Promise<number | null> {
@@ -28,8 +36,11 @@ async function bateriaPct(): Promise<number | null> {
  * pela central): o GPS para. A fila já saiu inteira; nada válido é descartado.
  */
 export async function receberPontos(locais: readonly Location.LocationObject[]): Promise<void> {
+  const afinados = afinar(locais, ultimoGuardadoEm);
+  ultimoGuardadoEm = afinados.ultimoGuardadoEm;
+  if (afinados.mantidos.length === 0) return;
   const bateria = await bateriaPct();
-  await guardarPontos(locais.map((local) => pontoDe(local, bateria)));
+  await guardarPontos(afinados.mantidos.map((local) => pontoDe(local, bateria)));
   if (Date.now() - ultimoEnvio < ENVIO_MINIMO_MS) return;
   ultimoEnvio = Date.now();
   if ((await enviarPendentes()) === 'turno_fechado') await pararRastreamento();
@@ -76,22 +87,45 @@ export async function pedirPermissao(): Promise<SituacaoDaPermissao> {
   return segundoPlano.granted ? 'ok' : 'sem_segundo_plano';
 }
 
-async function iniciarNoExpoGo(): Promise<void> {
+/**
+ * Geração do GPS: sobe a cada `pararRastreamento`. Quem vai ligar guarda a geração antes dos `await`;
+ * se ela mudou no meio (o turno foi encerrado enquanto conferia a permissão), não liga, ou desliga
+ * logo depois de ligar. Sem isso, um religar atrasado deixaria o GPS ligado depois do encerramento.
+ */
+let geracao = 0;
+/** As opções atuais já foram passadas ao GPS neste processo (religar refaz o pedido de posição). */
+let opcoesAplicadas = false;
+
+async function iniciarNoExpoGo(minha: number): Promise<void> {
   if (assinaturaNoExpoGo !== null) return;
-  assinaturaNoExpoGo = await Location.watchPositionAsync(
+  const assinatura = await Location.watchPositionAsync(
     { accuracy: Location.Accuracy.High, timeInterval: INTERVALO_MS, distanceInterval: DISTANCIA_M },
     (local) => void receberPontos([local]),
   );
+  if (geracao !== minha) return assinatura.remove();
+  assinaturaNoExpoGo = assinatura;
+  opcoesAplicadas = true;
 }
 
-/** Liga o GPS do turno. Chamado ao abrir o turno e a cada abertura do app com o turno aberto. */
-export async function iniciarRastreamento(): Promise<void> {
-  if (!segundoPlanoDisponivel()) return iniciarNoExpoGo();
-  if (await Location.hasStartedLocationUpdatesAsync(TAREFA_DO_GPS)) return;
+async function desligarTarefa(): Promise<void> {
+  const ligado = await Location.hasStartedLocationUpdatesAsync(TAREFA_DO_GPS).catch(() => false);
+  if (ligado) await Location.stopLocationUpdatesAsync(TAREFA_DO_GPS);
+}
+
+/**
+ * Chamar com a tarefa já ligada é seguro: o expo-location (Android e iOS) só troca as opções da
+ * tarefa existente e refaz o pedido de posição; no Android também sobe de novo o serviço em primeiro
+ * plano se o sistema o tiver encerrado.
+ */
+async function ligar(minha: number): Promise<void> {
+  if (geracao !== minha) return;
+  if (!segundoPlanoDisponivel()) return iniciarNoExpoGo(minha);
   await Location.startLocationUpdatesAsync(TAREFA_DO_GPS, {
     accuracy: Location.Accuracy.High,
     timeInterval: INTERVALO_MS,
     distanceInterval: DISTANCIA_M,
+    // iOS: junta os pontos e acorda o JS uma vez a cada ~14 s, não a cada segundo.
+    deferredUpdatesInterval: INTERVALO_ENTRE_PONTOS_MS,
     // iOS: sem isso, o GPS pausa quando a moto para no semáforo.
     pausesUpdatesAutomatically: false,
     activityType: Location.ActivityType.OtherNavigation,
@@ -100,8 +134,33 @@ export async function iniciarRastreamento(): Promise<void> {
     foregroundService: {
       notificationTitle: 'Turno aberto',
       notificationBody: 'A central vê sua posição enquanto o turno estiver aberto.',
+      // O serviço segue quando o motoboy tira o app da lista de recentes.
+      killServiceOnDestroy: false,
     },
   });
+  if (geracao !== minha) return desligarTarefa();
+  opcoesAplicadas = true;
+}
+
+/** Liga o GPS do turno, logo depois de abrir o turno na API. */
+export async function iniciarRastreamento(): Promise<void> {
+  await ligar(geracao);
+}
+
+async function gpsLigado(): Promise<boolean> {
+  if (!segundoPlanoDisponivel()) return assinaturaNoExpoGo !== null;
+  return Location.hasStartedLocationUpdatesAsync(TAREFA_DO_GPS).catch(() => false);
+}
+
+/**
+ * Com o turno aberto, religa o GPS ao abrir o app ou ao voltar para ele, quando `deveReligar` manda
+ * (o sistema o encerrou, ou as opções de uma atualização ainda não foram aplicadas neste processo).
+ */
+export async function religarRastreamento(momento: Momento): Promise<void> {
+  const minha = geracao;
+  if ((await situacaoDaPermissao()) !== 'ok') return;
+  if (!deveReligar(momento, { ligado: await gpsLigado(), opcoesAplicadas })) return;
+  await ligar(minha);
 }
 
 /**
@@ -110,9 +169,10 @@ export async function iniciarRastreamento(): Promise<void> {
  * Eles saem agora, se houver sinal, ou quando o sinal voltar.
  */
 export async function pararRastreamento(): Promise<void> {
+  geracao += 1;
+  opcoesAplicadas = false;
   assinaturaNoExpoGo?.remove();
   assinaturaNoExpoGo = null;
-  const ligado = await Location.hasStartedLocationUpdatesAsync(TAREFA_DO_GPS).catch(() => false);
-  if (ligado) await Location.stopLocationUpdatesAsync(TAREFA_DO_GPS);
+  await desligarTarefa();
   void enviarPendentes().catch(() => undefined);
 }

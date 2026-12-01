@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   acrescentar,
+  afinar,
   esvaziar,
+  INTERVALO_ENTRE_PONTOS_MS,
   LIMITE_DA_FILA,
   PRECISAO_MAXIMA_ACEITA_M,
   pontoDe,
@@ -144,5 +146,39 @@ describe('envio da fila de pontos', () => {
 
   it('não apaga nada se a frente da fila não é o lote enviado', () => {
     expect(semOEnviado(pontos(5, 900), pontos(5))).toEqual(pontos(5, 900));
+  });
+});
+
+describe('afinar', () => {
+  const em = (...segundos: number[]): { timestamp: number }[] =>
+    segundos.map((s) => ({ timestamp: s * 1000 }));
+  const instantes = (locais: readonly { timestamp: number }[]): number[] =>
+    locais.map((l) => l.timestamp / 1000);
+
+  it('iOS mandando um ponto por segundo: fica um a cada ~15 s, sem buraco maior que o intervalo', () => {
+    const { mantidos, ultimoGuardadoEm } = afinar(em(...Array.from({ length: 61 }, (_, i) => i)), null);
+    expect(instantes(mantidos)).toEqual([0, 14, 28, 42, 56]);
+    expect(ultimoGuardadoEm).toBe(56_000);
+  });
+
+  it('continua do último ponto guardado na entrega anterior', () => {
+    expect(instantes(afinar(em(60, 69, 70, 71), 56_000).mantidos)).toEqual([70]);
+    const nada = afinar(em(57, 60), 56_000);
+    expect(nada.mantidos).toEqual([]);
+    expect(nada.ultimoGuardadoEm).toBe(56_000);
+  });
+
+  it('Android a cada ~15 s, com variação para menos, não perde ponto', () => {
+    expect(instantes(afinar(em(0, 14.98, 29.95, 44.9), null).mantidos)).toEqual([0, 14.98, 29.95, 44.9]);
+  });
+
+  it('relógio que volta não deixa o GPS mudo', () => {
+    const { mantidos, ultimoGuardadoEm } = afinar(em(100, 101, 116), 500_000);
+    expect(instantes(mantidos)).toEqual([100, 116]);
+    expect(ultimoGuardadoEm).toBe(116_000);
+  });
+
+  it('o intervalo fica abaixo dos 15 s pedidos ao GPS', () => {
+    expect(INTERVALO_ENTRE_PONTOS_MS).toBeLessThan(15_000);
   });
 });

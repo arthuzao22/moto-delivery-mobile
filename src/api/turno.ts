@@ -6,6 +6,7 @@ import {
   situacaoDaPermissao,
   type SituacaoDaPermissao,
 } from '@/gps/rastreamento';
+import { emEconomiaDeBateria } from '@/gps/economia-de-bateria';
 import { useAcaoDeCampo } from '@/fila/use-acao-de-campo';
 import { agoraIso, novaChave } from './chave';
 import { api } from './cliente';
@@ -30,10 +31,22 @@ export class PermissaoDeLocalizacao extends Error {
   }
 }
 
+/**
+ * No Android, com o app na economia de bateria o GPS para quando a tela apaga: o turno só abre fora
+ * dela (com o turno aberto, o Início avisa sem bloquear).
+ */
+export class EconomiaDeBateria extends Error {
+  constructor() {
+    super('economia_de_bateria');
+    this.name = 'EconomiaDeBateria';
+  }
+}
+
 async function garantirPermissao(): Promise<void> {
   const atual = await situacaoDaPermissao();
   const situacao = atual === 'ok' ? atual : await pedirPermissao();
   if (situacao !== 'ok') throw new PermissaoDeLocalizacao(situacao);
+  if (await emEconomiaDeBateria()) throw new EconomiaDeBateria();
 }
 
 /** Abrir, pausar, voltar e encerrar o turno. Depois de cada ação, o Início é lido de novo. */
