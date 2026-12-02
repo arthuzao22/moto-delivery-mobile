@@ -156,6 +156,21 @@ Durações para um desenvolvedor só, em dias úteis. Cada fase é testada num c
 - Teste debaixo de sol (contraste) e de luva (toque).
 - Lista de problemas do campo vira a fila de correções da semana 2 do piloto.
 
+**Situação em 02/12/2026:**
+- **Feito e publicado:**
+  - APK `preview` com atualização pelo ar;
+  - localização obrigatória (`eda0ff1`);
+  - fila de GPS com prazo por lote (`848e439`);
+  - GPS com a tela apagada (`336e0cb`);
+  - oferta e parada buscadas de novo antes de dizer "não encontrada" (`967e108`).
+- **Publicado pelo ar em 02/12 (canal `preview`, Android):** "Restaurantes que veem sua localização" no Perfil (`071171b`).
+- **Pronto, sem commit:** religar o GPS quando chega o push "Seu GPS parou" (`src/gps/*`, `src/notificacoes/aviso-de-gps.ts`). Falta testar no aparelho.
+- **Falta:**
+  - push no Android: projeto no Firebase, `google-services.json` e chave do FCM no EAS, depois APK novo;
+  - Sentry do React Native;
+  - medição de bateria em um turno inteiro;
+  - teste debaixo de sol e de luva.
+
 ---
 
 ## 4. Ordem para o piloto (junto com o painel web)
