@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatarKm, fracaoRestante, segundosRestantes } from '../oferta';
+import { erroEncerraAOferta, formatarKm, fracaoRestante, segundosRestantes } from '../oferta';
 
 const ENVIADA = '2026-11-22T12:00:00.000Z';
 const EXPIRA = '2026-11-22T12:00:30.000Z';
@@ -22,5 +22,22 @@ describe('contagem da oferta', () => {
   it('formata o km com vírgula e uma casa', () => {
     expect(formatarKm(6.7)).toBe('6,7 km');
     expect(formatarKm(12)).toBe('12,0 km');
+  });
+});
+
+describe('erroEncerraAOferta', () => {
+  it('recusa da API (outro aceitou, expirou, não existe) encerra', () => {
+    expect([404, 409, 422].map(erroEncerraAOferta)).toEqual([true, true, true]);
+  });
+
+  it('sem sinal, servidor fora, limite ou app desatualizado não encerram', () => {
+    expect([0, 401, 426, 429, 500, 503].map(erroEncerraAOferta)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]);
   });
 });

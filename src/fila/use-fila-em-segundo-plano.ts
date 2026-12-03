@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
+import { AppState } from 'react-native';
 import { enviarPendentes } from '@/gps/envio';
 import { enviarFila, lerEstado, ouvirFila } from './envio-da-fila';
 import { enviarNaOrdem } from './ordem-de-envio';
@@ -24,6 +25,13 @@ export function useFilaEmSegundoPlano(): void {
     });
     // Ao abrir o app logado, manda o que ficou da última vez: GPS primeiro, depois as ações.
     void enviarNaOrdem(enviarPendentes, enviarFila).catch(() => undefined);
-    return pararDeOuvir;
+    // Ao voltar para o app, tenta de novo o que ficou (o relógio da nova tentativa para em segundo plano).
+    const assinatura = AppState.addEventListener('change', (estado) => {
+      if (estado === 'active') void enviarNaOrdem(enviarPendentes, enviarFila).catch(() => undefined);
+    });
+    return () => {
+      pararDeOuvir();
+      assinatura.remove();
+    };
   }, [clienteDeConsultas]);
 }

@@ -7,6 +7,8 @@ import { criarFetchAutenticado } from '@/sessao/fetch-autenticado';
 import { Renovador } from '@/sessao/renovador';
 import { ehTokens } from '@/sessao/tokens';
 import { baseDaApi, varianteDoApp } from './configuracao';
+import { comPrazoDeRede } from './prazo-do-fetch';
+import { acertarRelogio } from './relogio-do-servidor';
 import type { paths } from './schema';
 
 /**
@@ -31,15 +33,26 @@ const versao: Middleware = {
   },
 };
 
+/** O fetch do aparelho com prazo: com sinal fraco, nenhuma chamada fica pendurada para sempre. */
+const buscarComPrazo = comPrazoDeRede(async (requisicao) => {
+  const saidaEm = Date.now();
+  const resposta = await fetch(requisicao);
+  // Toda resposta acerta a diferença entre o relógio do celular e o do servidor (prazo da oferta).
+  acertarRelogio(resposta.headers.get('date'), saidaEm, Date.now());
+  return resposta;
+});
+
 /** `POST /auth/app/refresh` com o fetch comum: passar pelo cliente faria a renovação chamar a si mesma. */
 async function pedirRenovacao(
   refreshToken: string,
 ): Promise<{ status: number; tokens: ReturnType<typeof tokensDe> }> {
-  const resposta = await fetch(`${BASE_DA_API ?? ''}/auth/app/refresh`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-App-Version': VERSAO_DO_APP },
-    body: JSON.stringify({ refreshToken }),
-  });
+  const resposta = await buscarComPrazo(
+    new Request(`${BASE_DA_API ?? ''}/auth/app/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-App-Version': VERSAO_DO_APP },
+      body: JSON.stringify({ refreshToken }),
+    }),
+  );
   const corpo: unknown = resposta.ok ? await resposta.json() : null;
   return { status: resposta.status, tokens: tokensDe(corpo) };
 }
@@ -53,7 +66,7 @@ export const renovador = new Renovador({ ler: lerTokens, guardar: guardarTokens,
 
 /** O fetch com Bearer, renovação única e repetição no 401. A fila offline também envia por ele. */
 export const fetchDaApi = criarFetchAutenticado({
-  fetch: async (requisicao) => fetch(requisicao),
+  fetch: buscarComPrazo,
   ler: lerTokens,
   renovar: async () => renovador.renovar(),
   aoPerderSessao: avisarSessaoPerdida,

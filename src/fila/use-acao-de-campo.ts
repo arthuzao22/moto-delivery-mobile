@@ -9,7 +9,7 @@ export interface PedidoDeCampo {
   readonly prefixo: string;
   readonly caminho: string;
   readonly corpo: object;
-  readonly grupo: 'rota' | 'turno' | 'ocorrencia';
+  readonly grupo: 'rota' | 'contato' | 'turno' | 'ocorrencia';
   readonly descricao: string;
   readonly avanco: AcaoDeCampo;
   /** Efeito local depois de guardar a ação, enviada ou pendente (ex.: desligar o GPS). */

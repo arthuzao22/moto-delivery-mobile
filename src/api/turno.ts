@@ -7,6 +7,8 @@ import {
   type SituacaoDaPermissao,
 } from '@/gps/rastreamento';
 import { emEconomiaDeBateria } from '@/gps/economia-de-bateria';
+import { enviarFilaAntesDeLer } from '@/fila/envio-da-fila';
+import { comPrazo, ESPERA_MAXIMA_DO_GPS_MS } from '@/fila/ordem-de-envio';
 import { useAcaoDeCampo } from '@/fila/use-acao-de-campo';
 import { agoraIso, novaChave } from './chave';
 import { api } from './cliente';
@@ -16,7 +18,18 @@ const CHAVE_DO_INICIO = ['inicio'] as const;
 
 /** GET /app/inicio: a fonte da tela inicial (documento 04 §2.5). Nenhuma tela guarda estado próprio. */
 export function useInicio() {
-  return useQuery({ queryKey: CHAVE_DO_INICIO, queryFn: async () => dadosDe(api.GET('/app/inicio')) });
+  return useQuery({
+    queryKey: CHAVE_DO_INICIO,
+    queryFn: async () => {
+      // No máximo uns segundos: com a fila lenta, o Início não fica esperando por ela.
+      await comPrazo(
+        enviarFilaAntesDeLer().catch(() => undefined),
+        ESPERA_MAXIMA_DO_GPS_MS,
+        undefined,
+      );
+      return dadosDe(api.GET('/app/inicio'));
+    },
+  });
 }
 
 export type Inicio = NonNullable<ReturnType<typeof useInicio>['data']>;

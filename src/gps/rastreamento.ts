@@ -3,8 +3,10 @@ import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 import { Platform } from 'react-native';
+import { api } from '@/api/cliente';
+import { dadosDe } from '@/api/executar';
 import { enviarPendentes, guardarPontos } from './envio';
-import { afinar, INTERVALO_ENTRE_PONTOS_MS, pontoDe } from './fila-de-pontos';
+import { afinar, INTERVALO_ENTRE_PONTOS_MS, pontoDe, semPosicoesAntigas } from './fila-de-pontos';
 import { deveReligar, type Momento } from './religar';
 
 export const TAREFA_DO_GPS = 'gps-do-turno';
@@ -24,6 +26,12 @@ let ultimoEnvio = 0;
 /** Instante (ms) do último ponto guardado; zera se o sistema recriar o contexto JS (só sobra um ponto). */
 let ultimoGuardadoEm: number | null = null;
 let assinaturaNoExpoGo: Location.LocationSubscription | null = null;
+/**
+ * Instante (ms) em que o GPS foi ligado, só até a primeira entrega de posições: é nela que vem a
+ * posição guardada de antes. Depois volta a `null` e nada é filtrado (com o relógio do celular
+ * errado, comparar todo ponto com ele descartaria posições boas).
+ */
+let ligadoEm: number | null = null;
 
 async function bateriaPct(): Promise<number | null> {
   const nivel = await Battery.getBatteryLevelAsync().catch(() => -1);
@@ -36,14 +44,30 @@ async function bateriaPct(): Promise<number | null> {
  * pela central): o GPS para. A fila já saiu inteira; nada válido é descartado.
  */
 export async function receberPontos(locais: readonly Location.LocationObject[]): Promise<void> {
-  const afinados = afinar(locais, ultimoGuardadoEm);
+  const recentes = semPosicoesAntigas(locais, ligadoEm);
+  ligadoEm = null;
+  const afinados = afinar(recentes, ultimoGuardadoEm);
   ultimoGuardadoEm = afinados.ultimoGuardadoEm;
   if (afinados.mantidos.length === 0) return;
   const bateria = await bateriaPct();
   await guardarPontos(afinados.mantidos.map((local) => pontoDe(local, bateria)));
   if (Date.now() - ultimoEnvio < ENVIO_MINIMO_MS) return;
   ultimoEnvio = Date.now();
-  if ((await enviarPendentes()) === 'turno_fechado') await pararRastreamento();
+  if ((await enviarPendentes()) === 'turno_fechado' && (await turnoFechadoNaApi())) await pararRastreamento();
+}
+
+/**
+ * Confere com a API antes de desligar o GPS por um 422: o lote pode ter sido recusado só por ter
+ * pontos de antes da abertura. Sem resposta, o GPS segue ligado (desligar sem ter certeza deixava o
+ * motoboy sumido do mapa pelo resto do turno).
+ */
+async function turnoFechadoNaApi(): Promise<boolean> {
+  try {
+    const { turno } = await dadosDe(api.GET('/app/inicio'));
+    return turno === null || turno.status !== 'aberto';
+  } catch {
+    return false;
+  }
 }
 
 /** Precisa estar no escopo do módulo: o sistema acorda o app só para rodar esta tarefa. */
@@ -119,6 +143,7 @@ async function desligarTarefa(): Promise<void> {
  */
 async function ligar(minha: number): Promise<void> {
   if (geracao !== minha) return;
+  ligadoEm = Date.now();
   if (!segundoPlanoDisponivel()) return iniciarNoExpoGo(minha);
   await Location.startLocationUpdatesAsync(TAREFA_DO_GPS, {
     accuracy: Location.Accuracy.High,

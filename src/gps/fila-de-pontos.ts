@@ -143,6 +143,19 @@ export interface Afinados<T> {
 }
 
 /**
+ * Tira as posições de antes de o GPS ser ligado. Logo depois de abrir o turno, o sistema costuma
+ * entregar primeiro a posição guardada (de segundos antes da abertura): a API não acha turno para
+ * ela, responde 422 e o app desligava o GPS pelo resto do turno. `null`: o processo foi recriado
+ * pelo sistema e não sabe quando ligou, então nada é tirado.
+ */
+export function semPosicoesAntigas<T extends { readonly timestamp: number }>(
+  locais: readonly T[],
+  ligadoEm: number | null,
+): T[] {
+  return ligadoEm === null ? [...locais] : locais.filter((local) => local.timestamp >= ligadoEm);
+}
+
+/**
  * Guarda no máximo um ponto a cada ~15 s, pelo instante do próprio ponto. O iOS não tem intervalo de
  * tempo e, sem distância mínima, manda vários pontos por segundo. Fica sempre o primeiro ponto que
  * passa do intervalo, então a trilha nunca tem buraco maior que o intervalo mais o espaço entre dois

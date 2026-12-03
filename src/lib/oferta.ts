@@ -17,3 +17,14 @@ export function fracaoRestante(enviadaEm: string, expiraEm: string, agora: numbe
 export function formatarKm(km: number): string {
   return `${km.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km`;
 }
+
+const STATUS_QUE_NAO_ENCERRAM: readonly number[] = [401, 408, 426, 429];
+
+/**
+ * O erro de aceitar ou recusar encerra a oferta? Só a recusa da API (4xx: outro aceitou, expirou,
+ * não existe). Sem sinal, prazo estourado ou erro do servidor, a oferta pode ainda valer: a tela fica
+ * aberta para tentar de novo, em vez de dizer "Oferta encerrada".
+ */
+export function erroEncerraAOferta(status: number): boolean {
+  return status >= 400 && status < 500 && !STATUS_QUE_NAO_ENCERRAM.includes(status);
+}

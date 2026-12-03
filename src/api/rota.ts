@@ -34,14 +34,20 @@ async function momento(): Promise<{ eventoEm: string; posicao?: { lat: number; l
 /** As ações de uma parada: mesma forma, mudam a rota, o corpo e o avanço otimista. */
 function naParada(
   entregaId: string,
-  passo: { rota: string; rotulo: string; corpo: object; avanco: PedidoDeCampo['avanco'] },
+  passo: {
+    rota: string;
+    rotulo: string;
+    corpo: object;
+    avanco: PedidoDeCampo['avanco'];
+    grupo?: PedidoDeCampo['grupo'];
+  },
 ): PedidoDeCampo {
   return {
     // A chave não leva barra: "recebimentos/corrigir" vira "recebimentos-corrigir".
     prefixo: passo.rota.replaceAll('/', '-'),
     caminho: `/app/entregas/${entregaId}/${passo.rota}`,
     corpo: passo.corpo,
-    grupo: 'rota',
+    grupo: passo.grupo ?? 'rota',
     descricao: passo.rotulo,
     avanco: passo.avanco,
   };
@@ -94,6 +100,8 @@ export function useAcoesDaRota() {
     naParada(entrada.entregaId, {
       rota: 'contato',
       rotulo: 'Contato com o cliente',
+      // Grupo próprio: um contato recusado não derruba o pagamento e a entrega que vieram depois.
+      grupo: 'contato',
       corpo: { canal: entrada.canal, ...(await momento()) } satisfies Corpo<'/app/entregas/{id}/contato'>,
       avanco: { tipo: 'sem_avanco' },
     }),

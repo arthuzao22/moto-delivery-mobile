@@ -13,7 +13,7 @@ describe('dinheiro como texto', () => {
     expect(decimalDigitado('25')).toBe('25.00');
     expect(decimalDigitado('25,9')).toBe('25.90');
     expect(decimalDigitado(' 025,90 ')).toBe('25.90');
-    expect(decimalDigitado('25.90')).toBeNull();
+    expect(decimalDigitado('25.90')).toBe('25.90');
     expect(decimalDigitado('25,999')).toBeNull();
     expect(decimalDigitado('')).toBeNull();
     expect(decimalDigitado('abc')).toBeNull();
@@ -21,5 +21,16 @@ describe('dinheiro como texto', () => {
 
   it('volta o valor previsto para o campo', () => {
     expect(paraDigitar('50.00')).toBe('50,00');
+  });
+});
+
+describe('decimalDigitado com ponto', () => {
+  it('aceita o ponto do teclado numérico como separador decimal', () => {
+    expect(decimalDigitado('32.50')).toBe('32.50');
+    expect(decimalDigitado('32.5')).toBe('32.50');
+  });
+
+  it('ponto seguido de 3 dígitos (milhar) é ambíguo e é recusado', () => {
+    expect(decimalDigitado('1.234')).toBeNull();
   });
 });

@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { novaChave } from './chave';
 import { api } from './cliente';
 import { dadosDe } from './executar';
@@ -27,6 +28,9 @@ const comId = (id: string, prefixo: string) => ({
 export function useAcoesDaOferta(id: string) {
   const clienteDeConsultas = useQueryClient();
   const atualizar = async (): Promise<void> => clienteDeConsultas.invalidateQueries({ queryKey: ['inicio'] });
+  // Uma chave por tela de oferta: se o aceite chegou à API mas a resposta se perdeu, tocar de novo
+  // repete o mesmo pedido e recebe o mesmo "aceito", em vez de "outro motoboy aceitou antes".
+  const [chaveDoAceite] = useState(() => novaChave('oferta-aceitar'));
 
   const visualizar = useMutation({
     mutationFn: async () =>
@@ -34,7 +38,11 @@ export function useAcoesDaOferta(id: string) {
   });
   const aceitar = useMutation({
     mutationFn: async () =>
-      dadosDe(api.POST('/app/ofertas/{id}/aceitar', { params: comId(id, 'oferta-aceitar') })),
+      dadosDe(
+        api.POST('/app/ofertas/{id}/aceitar', {
+          params: { path: { id }, header: { 'Idempotency-Key': chaveDoAceite } },
+        }),
+      ),
     onSettled: atualizar,
   });
   const recusar = useMutation({

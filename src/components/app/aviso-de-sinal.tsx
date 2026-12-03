@@ -44,7 +44,7 @@ export function AvisoDeConflito(): ReactNode {
       accessibilityLiveRegion="assertive"
       className="gap-3 rounded-2xl border border-destructive bg-card p-4"
     >
-      <Text variante="tituloDeCard">{`${conflito.descricao} não foi aceito`}</Text>
+      <Text variante="tituloDeCard">{`Não foi aceito: ${conflito.descricao}`}</Text>
       <Text variante="secundario">{`${conflito.mensagem} A situação foi mudada enquanto você estava sem sinal; a tela já mostra o que vale agora.`}</Text>
       <Button variante="secundario" onPress={dispensarConflito}>
         <Text>Entendi</Text>

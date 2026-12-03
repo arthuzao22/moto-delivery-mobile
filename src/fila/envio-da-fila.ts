@@ -1,7 +1,8 @@
 import { BASE_DA_API, fetchDaApi, VERSAO_DO_APP } from '@/api/cliente';
+import { lerTokens } from '@/sessao/armazem';
 import { paraErroDaApi, type ErroDaApi } from '@/api/erro-da-api';
 import { guardar, pendentes, remover, type NovaAcao } from './armazem-da-fila';
-import { dependentes, desfechoDo, type AcaoNaFila } from './regras';
+import { dependentes, descricaoDoConflito, desfechoDo, esperaDaTentativa, type AcaoNaFila } from './regras';
 
 /** O que a tela mostra da fila: o selo "aguardando sinal" e o último conflito. */
 export interface EstadoDaFila {
@@ -67,7 +68,7 @@ async function processar(acao: AcaoNaFila, fila: readonly AcaoNaFila[]): Promise
   const derrubadas = dependentes(fila, acao);
   [acao, ...derrubadas].forEach((item) => desfechos.set(item.id, { erro }));
   await remover([acao.id, ...derrubadas.map((item) => item.id)]);
-  publicar({ conflito: { descricao: acao.descricao, mensagem: erro.message } });
+  publicar({ conflito: { descricao: descricaoDoConflito(acao, derrubadas), mensagem: erro.message } });
   return true;
 }
 
@@ -81,14 +82,52 @@ async function rodada(): Promise<void> {
 }
 
 let emAndamento: Promise<void> | null = null;
+let tentativa = 0;
+let relogio: ReturnType<typeof setTimeout> | null = null;
 
-/** Esvazia a fila na ordem, uma rodada por vez. Chamado ao enfileirar, ao voltar o sinal e ao abrir. */
+/** Com ações paradas na fila, agenda a próxima tentativa com espera crescente; vazia, zera. */
+function reagendar(restantes: number): void {
+  if (relogio !== null) clearTimeout(relogio);
+  relogio = null;
+  if (restantes === 0) {
+    tentativa = 0;
+    return;
+  }
+  relogio = setTimeout(() => {
+    relogio = null;
+    void enviarFila().catch(() => undefined);
+  }, esperaDaTentativa(tentativa));
+  tentativa += 1;
+}
+
+/** Ao sair da conta (ou perder a sessão): nada tenta enviar sozinho até alguém entrar de novo. */
+export function pararNovasTentativas(): void {
+  if (relogio !== null) clearTimeout(relogio);
+  relogio = null;
+  tentativa = 0;
+}
+
+/**
+ * Esvazia a fila na ordem, uma rodada por vez. Chamado ao enfileirar, ao voltar o sinal, ao abrir e
+ * ao voltar para o app; se sobrar ação, tenta de novo sozinho (`reagendar`).
+ */
 export async function enviarFila(): Promise<void> {
   emAndamento ??= rodada().finally(() => {
     emAndamento = null;
   });
   await emAndamento;
-  publicar({ pendentes: (await pendentes()).length });
+  const restantes = (await pendentes()).length;
+  publicar({ pendentes: restantes });
+  // Sem login (saiu, ou a sessão caiu no meio da rodada), nada tenta de novo sozinho.
+  reagendar((await lerTokens()) === null ? 0 : restantes);
+}
+
+/**
+ * Antes de ler o Início: se há ações paradas na fila, manda primeiro. Senão a resposta da API, ainda
+ * sem elas, desfaria o avanço da tela, e o motoboy tocaria de novo (ação em dobro).
+ */
+export async function enviarFilaAntesDeLer(): Promise<void> {
+  if ((await pendentes()).length > 0) await enviarFila();
 }
 
 /**

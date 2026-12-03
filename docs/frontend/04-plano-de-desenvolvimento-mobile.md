@@ -36,6 +36,7 @@ Os documentos 01 a 03 desta pasta dizem **como** o app se parece e se comporta: 
    - Por isso existe uma única promessa de refresh em andamento (`renovador.ts`).
    - Toda resposta 401 espera essa promessa e repete a chamada uma vez.
    - Dois refresh em paralelo nunca acontecem.
+   - Se a sessão cai sozinha, a fila de ações e os pontos de GPS ficam guardados com o id do motoboy e só voltam a sair quando o mesmo motoboy entra de novo.
 4. **Tokens no `expo-secure-store`**, nunca no AsyncStorage. O `dispositivoId` é gerado uma vez e guardado junto.
 5. **`/app/inicio` é a fonte da tela inicial.** O estado do app sai dele (sem turno, disponível, com oferta, coletando, em parada). Nenhuma tela guarda um estado próprio que contradiga a API.
 6. **Tempo real só invalida.** O Socket.IO conecta com `auth: { token }`, e o servidor põe o motoboy na sala dele.
@@ -45,6 +46,7 @@ Os documentos 01 a 03 desta pasta dizem **como** o app se parece e se comporta: 
 8. **Dinheiro é texto.** `valor`, `trocoDado` e totais são strings decimais. O teclado de valor monta a string; o app não soma com `number`.
 9. **Navegação externa sem custo.** Waze (`https://waze.com/ul?q=<endereço>&navigate=yes`) e Google Maps abrem pelo endereço em texto, igual ao protótipo. Não é preciso coordenada da API.
 10. **Ponte do `decode-uri-component` (27/11/2026).** O `expo-router` 57 usa o `query-string` 7, que puxa o `decode-uri-component` 0.2.2, com duas vulnerabilidades altas de DoS por link malformado. A versão corrigida (0.5.1) só existe em ESM, e o `query-string` 7 faz `require()`. Por isso `vendor/decode-uri-component` reexporta a 0.5.1 em CommonJS, ligada por `overrides` no `package.json`. O teste `src/lib/__tests__/ponte-decode-uri.test.ts` falha se a ponte sumir. **Remover** quando `npm ls query-string` não mostrar mais a 7.x sob o `expo-router` (reavaliar na subida para o SDK 58): apagar `vendor/`, a entrada em `dependencies` e o `overrides`, rodar `npm install` e `npm audit --audit-level=high`. As builds do EAS usam o Node 22.12 (`eas.json`).
+11. **Toda chamada tem prazo** (20 s, `src/api/prazo-do-fetch.ts`): o fetch do React Native não tem timeout próprio. **Prazos da API** (oferta) são comparados com `agoraNoServidor()`, nunca com `Date.now()`.
 
 ---
 
@@ -170,6 +172,25 @@ Durações para um desenvolvedor só, em dias úteis. Cada fase é testada num c
   - Sentry do React Native;
   - medição de bateria em um turno inteiro;
   - teste debaixo de sol e de luva.
+
+**Correções de 03/12/2026 (análise de bugs do app, revisadas em duas rodadas):**
+
+| Bug | O que acontecia no celular | Correção |
+| --- | --- | --- |
+| Sem prazo de rede | "Enviando…", "Aceitando…" e "Carregando…" infinitos com sinal fraco; a fila travava | Toda chamada à API tem prazo de 20 s (`src/api/prazo-do-fetch.ts`), inclusive a renovação do login; estourou, vale como sem conexão |
+| GPS desligava sozinho | O primeiro ponto (posição guardada de antes da abertura) levava 422 e o app parava o GPS pelo resto do turno | A primeira entrega depois de ligar descarta posições antigas; o GPS só para por 422 se `GET /app/inicio` confirmar o turno fechado (`src/gps/rastreamento.ts`) |
+| Logout forçado apagava a fila | Pagamento, entrega e pontos registrados sem sinal sumiam | Sessão que cai sozinha guarda a fila e o dono; o mesmo motoboy, ao entrar, reenvia; outro motoboy descarta antes de o login ser gravado (`src/sessao/provedor-de-sessao.tsx`) |
+| Tela voltava um passo | Ao voltar o sinal, o Início desfazia o avanço e o motoboy tocava de novo | O Início manda a fila antes de ler a API (até 8 s) |
+| Fila parada | Com 5xx, 429 ou deploy, a ação ficava pendente até mudar a rede | Nova tentativa em 5 s, 15 s, 30 s e a cada 1 min, e ao voltar para o app; sem login, para |
+| 408 e 426 apagavam ações | Prazo de proxy ou app desatualizado descartavam pagamento e entrega | Os dois são "tentar depois" |
+| Contato derrubava a rota | Contato recusado offline descartava o pagamento e a entrega seguintes | Contato tem grupo próprio na fila; o aviso de conflito lista todas as ações descartadas |
+| Tempo real morria | Socket recusado com token vencido e sem sinal não voltava | Religa a cada 15 s enquanto o efeito estiver ativo |
+| Oferta "encerrada" à toa | Falha de rede ao aceitar mostrava "Oferta encerrada" | Só a recusa da API (4xx, exceto 401/408/426/429) encerra; nas outras, "a oferta ainda vale: tente de novo", com a mesma `Idempotency-Key` |
+| Relógio do celular | Com o relógio adiantado, a oferta abria expirada | Diferença para o servidor pelo header `Date` (`src/api/relogio-do-servidor.ts`); a contagem usa a hora do servidor |
+| Bloqueio apagava o formulário | Desligar a localização na barra rápida desmontava o pagamento digitado | O bloqueio virou a tela `src/app/(app)/localizacao.tsx`, empilhada por cima de tudo (inclusive modais do iPhone); cada cópia sai sozinha quando libera |
+| Valor com ponto | "32.50" era recusado em teclados sem vírgula | Vírgula ou ponto como separador decimal; "1.234" continua recusado |
+
+Pendente dessas correções: teste no aparelho; tolerância na API para o refresh recém-trocado (a causa do logout forçado, exige revisão de segurança); tela "Atualize o app" no 426; confirmar que `POST /app/ofertas/{id}/aceitar` repete o 200 para a mesma chave. O checklist de trabalho fica em `C:\ProjetoMoto\PLANO-CORRECOES-APP.md`.
 
 ---
 

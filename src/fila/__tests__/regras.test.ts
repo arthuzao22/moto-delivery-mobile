@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Inicio } from '@/api/turno';
 import { avancar } from '../avanco-otimista';
-import { dependentes, desfechoDo, type AcaoNaFila } from '../regras';
+import { dependentes, descricaoDoConflito, desfechoDo, esperaDaTentativa, type AcaoNaFila } from '../regras';
 
 type Parada = NonNullable<Inicio['rotaAtiva']>['paradas'][number];
 
@@ -142,5 +142,35 @@ describe('avanço otimista sem sinal', () => {
   it('a pausa muda só a disponibilidade do turno', () => {
     const depois = avancar(inicio([]), { tipo: 'disponibilidade', valor: 'pausa' });
     expect(depois.turno?.disponibilidade).toBe('pausa');
+  });
+});
+
+describe('fila: nova tentativa e conflito', () => {
+  it('app desatualizado (426) não descarta a ação', () => {
+    expect(desfechoDo(426)).toBe('tentar_depois');
+  });
+
+  it('espera crescente entre as tentativas, até 1 min', () => {
+    expect([0, 1, 2, 3, 9].map(esperaDaTentativa)).toEqual([5_000, 15_000, 30_000, 60_000, 60_000]);
+  });
+
+  it('o aviso de conflito cita todas as ações que saíram da fila', () => {
+    const recusada = { ...acao(1, 'rota'), descricao: 'Cheguei' };
+    const derrubadas = [
+      { ...acao(2, 'rota'), descricao: 'Pagamento' },
+      { ...acao(3, 'rota'), descricao: 'Entrega' },
+    ];
+    expect(descricaoDoConflito(recusada, derrubadas)).toBe('Cheguei, Pagamento, Entrega');
+  });
+
+  it('um contato recusado não derruba as ações da rota', () => {
+    const fila = [acao(1, 'contato'), acao(2, 'rota'), acao(3, 'rota')];
+    expect(dependentes(fila, acao(1, 'contato'))).toEqual([]);
+  });
+});
+
+describe('fila: prazo estourado no caminho', () => {
+  it('408 de um proxy não descarta a ação', () => {
+    expect(desfechoDo(408)).toBe('tentar_depois');
   });
 });

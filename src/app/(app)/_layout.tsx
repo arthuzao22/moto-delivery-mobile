@@ -1,12 +1,14 @@
-import { Stack } from 'expo-router';
-import type { ReactNode } from 'react';
+import { Stack, usePathname, useRouter } from 'expo-router';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useInicio } from '@/api/turno';
-import { TelaDeLocalizacao } from '@/components/app/tela-de-localizacao';
+import { ProvedorDaLocalizacao } from '@/gps/contexto-da-localizacao';
 import { useGpsDoTurno } from '@/gps/use-gps-do-turno';
 import { useLocalizacaoObrigatoria } from '@/gps/use-localizacao-obrigatoria';
 import { useFilaEmSegundoPlano } from '@/fila/use-fila-em-segundo-plano';
 import { useAberturaPeloPush } from '@/notificacoes/use-abertura-pelo-push';
 import { useTempoReal } from '@/tempo-real/use-tempo-real';
+
+const TELA_DE_BLOQUEIO = '/localizacao';
 
 /**
  * Telas de quem está logado. O socket e o GPS ficam ligados enquanto o turno estiver aberto (o GPS é
@@ -21,26 +23,47 @@ export default function LayoutDoApp(): ReactNode {
   useGpsDoTurno(turnoAberto);
   useAberturaPeloPush();
   useFilaEmSegundoPlano();
-  // Sem localização ligada e permitida, nenhuma tela do app abre (a fila e o socket seguem acima).
-  if (localizacao.bloqueio) {
-    return <TelaDeLocalizacao bloqueio={localizacao.bloqueio} liberar={localizacao.liberar} />;
-  }
+  useBloqueioPorCima(localizacao.bloqueio !== null && localizacao.bloqueio !== undefined);
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      {/* As abas trocam sem animação, como numa barra de abas (documento 02 §1). */}
-      <Stack.Screen name="index" options={{ animation: 'none' }} />
-      <Stack.Screen name="entregas" options={{ animation: 'none' }} />
-      <Stack.Screen name="caixa" options={{ animation: 'none' }} />
-      <Stack.Screen name="extrato" options={{ animation: 'none' }} />
-      <Stack.Screen name="perfil" options={{ animation: 'none' }} />
-      <Stack.Screen name="entrega/[id]/pagamento" options={{ presentation: 'modal' }} />
-      <Stack.Screen name="ocorrencia" options={{ presentation: 'modal' }} />
-      <Stack.Screen name="entrega/[id]/recusa" options={{ presentation: 'modal' }} />
-      <Stack.Screen name="entrega/[id]/devolucao" options={{ presentation: 'modal' }} />
-      <Stack.Screen
-        name="oferta/[id]"
-        options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', gestureEnabled: false }}
-      />
-    </Stack>
+    <ProvedorDaLocalizacao valor={localizacao}>
+      <Stack screenOptions={{ headerShown: false }}>
+        {/* As abas trocam sem animação, como numa barra de abas (documento 02 §1). */}
+        <Stack.Screen name="index" options={{ animation: 'none' }} />
+        <Stack.Screen name="entregas" options={{ animation: 'none' }} />
+        <Stack.Screen name="caixa" options={{ animation: 'none' }} />
+        <Stack.Screen name="extrato" options={{ animation: 'none' }} />
+        <Stack.Screen name="perfil" options={{ animation: 'none' }} />
+        <Stack.Screen name="entrega/[id]/pagamento" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="ocorrencia" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="entrega/[id]/recusa" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="entrega/[id]/devolucao" options={{ presentation: 'modal' }} />
+        <Stack.Screen
+          name="oferta/[id]"
+          options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', gestureEnabled: false }}
+        />
+        <Stack.Screen
+          name="localizacao"
+          options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false }}
+        />
+      </Stack>
+    </ProvedorDaLocalizacao>
   );
+}
+
+/**
+ * Sem localização ligada e permitida, nenhuma tela do app pode ser usada (a fila e o socket seguem
+ * acima). O bloqueio é uma tela empilhada por cima de tudo, inclusive das modais do iPhone, sem
+ * desmontar as de baixo: desligar o GPS por um instante não apaga o pagamento que estava sendo
+ * digitado. Se outra tela abrir por cima dele (oferta pelo socket), o bloqueio volta para o topo.
+ */
+function useBloqueioPorCima(bloqueado: boolean): void {
+  const router = useRouter();
+  const caminho = usePathname();
+  const abrindo = useRef(false);
+  useEffect(() => {
+    if (caminho === TELA_DE_BLOQUEIO || !bloqueado) abrindo.current = false;
+    if (!bloqueado || caminho === TELA_DE_BLOQUEIO || abrindo.current) return;
+    abrindo.current = true;
+    router.push({ pathname: TELA_DE_BLOQUEIO });
+  }, [bloqueado, caminho, router]);
 }

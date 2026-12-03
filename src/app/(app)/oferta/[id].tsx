@@ -11,7 +11,8 @@ import { BuscaDoItem } from '@/components/app/comum/busca-do-item';
 import { useSemSinal } from '@/fila/conexao';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { fracaoRestante, formatarKm, segundosRestantes } from '@/lib/oferta';
+import { agoraNoServidor } from '@/api/relogio-do-servidor';
+import { erroEncerraAOferta, fracaoRestante, formatarKm, segundosRestantes } from '@/lib/oferta';
 import { useAlertaDeOferta } from '@/notificacoes/use-alerta-de-oferta';
 
 const TIQUE_MS = 250;
@@ -67,9 +68,12 @@ export default function TelaDaOferta(): ReactNode {
     );
   }
   const erro = aceitar.error ?? recusar.error;
-  if (oferta === null || erro !== null || segundosRestantes(oferta.expiraEm, agora) === 0) {
-    return <Indisponivel motivo={motivoDoFim(oferta, erro, agora)} aoVoltar={fechar} />;
+  const encerrou = erro !== null && ehErroDaApi(erro) && erroEncerraAOferta(erro.status);
+  if (oferta === null || encerrou || segundosRestantes(oferta.expiraEm, agora) === 0) {
+    return <Indisponivel motivo={motivoDoFim(oferta, encerrou ? erro : null, agora)} aoVoltar={fechar} />;
   }
+  // Falha que não encerra a oferta (sem sinal, servidor fora): a tela fica para tentar de novo.
+  const falhaPassageira = erro === null ? null : textoDaFalha(erro);
 
   const ocupado = aceitar.isPending || recusar.isPending;
   return (
@@ -79,6 +83,11 @@ export default function TelaDaOferta(): ReactNode {
         <Paradas oferta={oferta} />
       </ScrollView>
       <BarraDeAcao>
+        {falhaPassageira === null ? null : (
+          <Text accessibilityLiveRegion="polite" className="text-destructive">
+            {falhaPassageira}
+          </Text>
+        )}
         {escolhendoMotivo ? (
           <>
             {MOTIVOS.map((motivo) => (
@@ -120,12 +129,20 @@ export default function TelaDaOferta(): ReactNode {
 
 /** Relógio da contagem regressiva: só esta tela tem animação, e só enquanto a oferta está aberta. */
 function useRelogio(): number {
-  const [agora, setAgora] = useState(() => Date.now());
+  // Na hora do servidor: o prazo vem dele, e o relógio do celular pode estar adiantado ou atrasado.
+  const [agora, setAgora] = useState(agoraNoServidor);
   useEffect(() => {
-    const intervalo = setInterval(() => setAgora(Date.now()), TIQUE_MS);
+    const intervalo = setInterval(() => setAgora(agoraNoServidor()), TIQUE_MS);
     return () => clearInterval(intervalo);
   }, []);
   return agora;
+}
+
+/** Falha que não encerra a oferta. App desatualizado não se resolve tentando de novo. */
+function textoDaFalha(erro: Error): string {
+  if (ehErroDaApi(erro) && erro.appDesatualizado) return erro.message;
+  const motivo = ehErroDaApi(erro) ? erro.message : 'Não deu certo.';
+  return `${motivo} A oferta ainda vale: tente de novo.`;
 }
 
 function motivoDoFim(oferta: Oferta | null, erro: unknown, agora: number): string {

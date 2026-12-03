@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
-import { io, type Socket } from 'socket.io-client';
+import { io } from 'socket.io-client';
 import { BASE_DA_API, renovador } from '@/api/cliente';
 import { lerTokens } from '@/sessao/armazem';
 import { avisarSessaoPerdida } from '@/sessao/aviso-de-sessao';
@@ -29,12 +29,23 @@ function idDaOferta(dados: unknown): string | null {
   return typeof id === 'string' ? id : null;
 }
 
-/** O handshake só diz `nao_autenticado`, inclusive com o token vencido: renova uma vez e tenta de novo. */
-async function aoRecusarConexao(socket: Socket, erro: Error): Promise<void> {
+/** Espera para religar o socket quando a renovação do token não deu certo por falta de sinal. */
+const ESPERA_PARA_RELIGAR_MS = 15_000;
+
+/**
+ * O handshake só diz `nao_autenticado`, inclusive com o token vencido: renova e tenta de novo. Com a
+ * recusa do servidor o socket.io não reconecta sozinho; se a renovação falhou por falta de sinal,
+ * `tentarDeNovo` religa mais tarde (antes, o tempo real morria até reiniciar o app).
+ */
+async function aoRecusarConexao(
+  erro: Error,
+  { religar, tentarDeNovo }: { religar: () => void; tentarDeNovo: () => void },
+): Promise<void> {
   if (erro.message !== 'nao_autenticado') return;
   const renovacao = await renovador.renovar();
   if (renovacao.tipo === 'perdida') avisarSessaoPerdida();
-  if (renovacao.tipo === 'renovada') socket.connect();
+  if (renovacao.tipo === 'renovada') religar();
+  if (renovacao.tipo === 'sem_rede') tentarDeNovo();
 }
 
 /**
@@ -61,8 +72,25 @@ export function useTempoReal(ativo: boolean): void {
       if (id !== null) router.push({ pathname: '/oferta/[id]', params: { id } });
     });
     socket.on('connect', atualizar);
-    socket.on('connect_error', (erro) => void aoRecusarConexao(socket, erro));
+    // A renovação pode terminar depois que o efeito acabou (turno fechado, saiu da conta): aí nada
+    // religa, senão sobraria um socket conectado e sem ouvintes.
+    let encerrado = false;
+    let relogio: ReturnType<typeof setTimeout> | null = null;
+    const religar = (): void => {
+      if (!encerrado && !socket.connected) socket.connect();
+    };
+    const tentarDeNovo = (): void => {
+      if (encerrado) return;
+      if (relogio !== null) clearTimeout(relogio);
+      relogio = setTimeout(() => {
+        relogio = null;
+        religar();
+      }, ESPERA_PARA_RELIGAR_MS);
+    };
+    socket.on('connect_error', (erro) => void aoRecusarConexao(erro, { religar, tentarDeNovo }));
     return () => {
+      encerrado = true;
+      if (relogio !== null) clearTimeout(relogio);
       socket.removeAllListeners();
       socket.disconnect();
     };

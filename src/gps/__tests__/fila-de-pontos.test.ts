@@ -9,6 +9,7 @@ import {
   pontoDe,
   proximoLote,
   semOEnviado,
+  semPosicoesAntigas,
   TAMANHO_DO_LOTE,
   VELOCIDADE_MAXIMA_MS,
   type Ponto,
@@ -180,5 +181,17 @@ describe('afinar', () => {
 
   it('o intervalo fica abaixo dos 15 s pedidos ao GPS', () => {
     expect(INTERVALO_ENTRE_PONTOS_MS).toBeLessThan(15_000);
+  });
+});
+
+describe('semPosicoesAntigas', () => {
+  const locais = [{ timestamp: 900 }, { timestamp: 1000 }, { timestamp: 1500 }];
+
+  it('tira as posições de antes de o GPS ser ligado (a guardada no aparelho)', () => {
+    expect(semPosicoesAntigas(locais, 1000)).toEqual([{ timestamp: 1000 }, { timestamp: 1500 }]);
+  });
+
+  it('sem saber quando ligou (processo recriado), não tira nada', () => {
+    expect(semPosicoesAntigas(locais, null)).toEqual(locais);
   });
 });
