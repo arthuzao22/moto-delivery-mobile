@@ -35,7 +35,7 @@ A tela inicial mostra se o celular falou com a API (`GET /saude`).
 | `preview`     | APK e _ad hoc_ do piloto | HTTPS (homologação)                          |
 | `production`  | Lojas                    | HTTPS                                        |
 
-Cada perfil tem identificador próprio (`tec.zanart.motodelivery.dev`, `.preview` e sem sufixo),
+Cada perfil tem identificador próprio (`tec.zanart.zgo.dev`, `.preview` e sem sufixo),
 para os três conviverem no mesmo aparelho. O identificador de produção não muda depois de publicar.
 
 Nos perfis `preview` e `production`, defina `EXPO_PUBLIC_API_URL` nas variáveis de ambiente do EAS.

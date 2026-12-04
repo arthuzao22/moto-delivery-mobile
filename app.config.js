@@ -33,7 +33,7 @@ function varianteAtual() {
 }
 
 /** Não dá para trocar depois de publicar nas lojas (documento 05 §4.1). */
-const IDENTIFICADOR = 'tec.zanart.motodelivery';
+const IDENTIFICADOR = 'tec.zanart.zgo';
 const NOME = 'ZGo';
 const PRETO = '#0A0A0A';
 /** Projeto no EAS: identifica as builds e o endereço das atualizações pelo ar. */
