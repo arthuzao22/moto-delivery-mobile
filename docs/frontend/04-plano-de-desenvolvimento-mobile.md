@@ -166,7 +166,7 @@ Durações para um desenvolvedor só, em dias úteis. Cada fase é testada num c
   - GPS com a tela apagada (`336e0cb`);
   - oferta e parada buscadas de novo antes de dizer "não encontrada" (`967e108`).
 - **Publicado pelo ar em 02/12 (canal `preview`, Android):** "Restaurantes que veem sua localização" no Perfil (`071171b`).
-- **Pronto, sem commit:** religar o GPS quando chega o push "Seu GPS parou" (`src/gps/*`, `src/notificacoes/aviso-de-gps.ts`). Falta testar no aparelho.
+- **Commitado em 03/12 (`6d6ac30`, sem push):** religar o GPS quando chega o push "Seu GPS parou" (`src/gps/*`, `src/notificacoes/aviso-de-gps.ts`). Falta testar no aparelho.
 - **Falta:**
   - push no Android: projeto no Firebase, `google-services.json` e chave do FCM no EAS, depois APK novo;
   - Sentry do React Native;
@@ -189,6 +189,11 @@ Durações para um desenvolvedor só, em dias úteis. Cada fase é testada num c
 | Relógio do celular | Com o relógio adiantado, a oferta abria expirada | Diferença para o servidor pelo header `Date` (`src/api/relogio-do-servidor.ts`); a contagem usa a hora do servidor |
 | Bloqueio apagava o formulário | Desligar a localização na barra rápida desmontava o pagamento digitado | O bloqueio virou a tela `src/app/(app)/localizacao.tsx`, empilhada por cima de tudo (inclusive modais do iPhone); cada cópia sai sozinha quando libera |
 | Valor com ponto | "32.50" era recusado em teclados sem vírgula | Vírgula ou ponto como separador decimal; "1.234" continua recusado |
+
+**Decidido em 03/12/2026 para as próximas telas (a implementar):**
+- O Início mostra o **mapa** (OpenStreetMap, sem chave do Google) com a posição do celular e os pedidos da rota; a parada abre em detalhe e o motoboy sai dela quando quiser. Oferta nova só depois de terminar a rota. É código nativo: exige build nova.
+- **Sair da conta** fica impedido com o turno aberto ("Encerre o turno antes de sair").
+- O restaurante pode **confirmar a entrega** pelo painel (motoboy sem internet). Quando o app volta, a ação "entregar" da fila é recusada sem alarme; o pagamento diferente vira divergência (Especificação da API, §4.2.1).
 
 Pendente dessas correções: teste no aparelho; tolerância na API para o refresh recém-trocado (a causa do logout forçado, exige revisão de segurança); tela "Atualize o app" no 426; confirmar que `POST /app/ofertas/{id}/aceitar` repete o 200 para a mesma chave. O checklist de trabalho fica em `C:\ProjetoMoto\PLANO-CORRECOES-APP.md`.
 
