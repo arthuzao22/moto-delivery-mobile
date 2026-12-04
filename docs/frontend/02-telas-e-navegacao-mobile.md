@@ -32,13 +32,15 @@ app/
 | Extrato | `receipt` | Quanto ganhou e por quê |
 | Perfil | `user` | Conta, restaurantes que veem a localização (`GET /app/vinculos`), documentos, aparência |
 
-**Durante uma rota**, a tab bar continua visível, mas o Início ocupa a tela com a parada atual. Notificações levam direto à tela certa (deep link `motodelivery://oferta/:id`).
+**Durante uma rota**, a tab bar continua visível e as abas ficam livres (desde 04/12/2026): o Início mostra o resumo da rota (próximo passo e paradas) e o mapa, e a parada abre em detalhe (`entrega/[id]`), de onde o motoboy sai quando quiser. Oferta nova só chega depois de terminar a rota. Notificações levam direto à tela certa (deep link `motodelivery://oferta/:id`).
 
 ---
 
 ## 2. A tela Início em cada estado
 
 O estado vem de `GET /app/inicio` (turno, oferta aberta, rota ativa, caixa) e da ação permitida (`acoesPermitidas`).
+
+**Mapa do Início** (04/12/2026, app 1.1.0): com o turno aberto, `@maplibre/maplibre-react-native` mostra a posição do celular e os pontos da rota (restaurante e clientes). A posição do mapa é só local: não vai ao servidor e só é lida com o Início em foco e o app ativo (o GPS do turno é outro). Os estilos vêm do OpenFreeMap (`EXPO_PUBLIC_MAPA_ESTILO_URL` e `EXPO_PUBLIC_MAPA_ESTILO_ESCURO_URL` trocam o provedor; `src/lib/mapa.ts` só aceita `https` e recusa os tiles do OpenStreetMap). Sem GPS, o mapa enquadra só os lugares.
 
 | Estado | O que aparece | Ação dominante (barra inferior) |
 | --- | --- | --- |

@@ -190,10 +190,11 @@ Durações para um desenvolvedor só, em dias úteis. Cada fase é testada num c
 | Bloqueio apagava o formulário | Desligar a localização na barra rápida desmontava o pagamento digitado | O bloqueio virou a tela `src/app/(app)/localizacao.tsx`, empilhada por cima de tudo (inclusive modais do iPhone); cada cópia sai sozinha quando libera |
 | Valor com ponto | "32.50" era recusado em teclados sem vírgula | Vírgula ou ponto como separador decimal; "1.234" continua recusado |
 
-**Decidido em 03/12/2026 para as próximas telas (a implementar):**
-- O Início mostra o **mapa** (OpenStreetMap, sem chave do Google) com a posição do celular e os pedidos da rota; a parada abre em detalhe e o motoboy sai dela quando quiser. Oferta nova só depois de terminar a rota. É código nativo: exige build nova.
-- **Sair da conta** fica impedido com o turno aberto ("Encerre o turno antes de sair").
-- O restaurante pode **confirmar a entrega** pelo painel (motoboy sem internet). Quando o app volta, a ação "entregar" da fila é recusada sem alarme; o pagamento diferente vira divergência (Especificação da API, §4.2.1).
+**Feito em 04/12/2026 (decisões de 03/12, sem commit até o pedido):**
+- **Abas livres:** o Início mostra o resumo da rota e a parada abre em detalhe (`src/app/(app)/entrega/[id]/index.tsx`); oferta nova só depois de terminar a rota. Vai pelo ar na versão 1.0.0.
+- **Sair da conta** (`src/lib/pode-sair.ts`): impedido com o turno aberto ("Encerre o turno antes de sair") e sem rede para conferir o turno; liberado quando a API recusa a sessão (401/403), para ninguém ficar preso numa conta inválida.
+- **Confirmação no painel** (Especificação da API, §4.2.1): a ação de campo da fila que recebe `409 entrega_confirmada_no_painel` sai da fila sem alarme, junto com as outras ações daquela entrega; os registros de pagamento (`/recebimentos` e `/recebimentos/corrigir`) seguem e ficam como evidência. Com `divergente: true`, o aviso diz que a central vai conferir.
+- **Mapa do Início** com MapLibre (`@maplibre/maplibre-react-native` 11.5.2, versão fixa) e estilos do OpenFreeMap, sem chave. É código nativo: a versão sobe para 1.1.0 e exige build nova (o `runtimeVersion` segue a versão, então o OTA do 1.0.0 não leva o mapa). Privacidade: o OpenFreeMap recebe o IP e a área vista do mapa, nunca a posição do motoboy.
 
 Pendente dessas correções: teste no aparelho; tolerância na API para o refresh recém-trocado (a causa do logout forçado, exige revisão de segurança); tela "Atualize o app" no 426; confirmar que `POST /app/ofertas/{id}/aceitar` repete o 200 para a mesma chave. O checklist de trabalho fica em `C:\ProjetoMoto\PLANO-CORRECOES-APP.md`.
 

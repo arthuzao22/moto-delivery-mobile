@@ -1,6 +1,7 @@
 import { MapPin } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
+import { MapaDoInicio } from '@/components/app/mapa/mapa-do-inicio';
 import { Text } from '@/components/ui/text';
 import type { ParadaNoMapa } from '@/lib/marcadores-da-rota';
 import { useCores } from '@/lib/provedor-de-tema';
@@ -9,12 +10,13 @@ import { useCores } from '@/lib/provedor-de-tema';
 export const ALTURA_DO_ESPACO_DO_MAPA = 180;
 
 /**
- * O topo do Início durante a rota: o próximo destino em texto. O mapa com a posição do aparelho, a
- * coleta e as paradas entra na versão 1.1.0 (código nativo).
+ * O topo do Início durante a rota: o mapa (OpenStreetMap, decisão de 03/12/2026) com a posição do
+ * aparelho, a coleta e as paradas. Sem sinal ou se o mapa falhar, o próximo destino em texto.
  */
 export function EspacoDoMapa({
   rotulo,
   endereco,
+  paradas,
 }: {
   /** "Restaurante", "Próxima parada". */
   readonly rotulo: string;
@@ -22,12 +24,12 @@ export function EspacoDoMapa({
   readonly paradas: readonly ParadaNoMapa[];
 }): ReactNode {
   return (
-    <View
-      className="mx-4 mt-4 justify-center rounded-2xl border border-border bg-card px-4"
-      style={{ minHeight: ALTURA_DO_ESPACO_DO_MAPA }}
-    >
-      <ProximoDestino rotulo={rotulo} endereco={endereco} />
-    </View>
+    <MapaDoInicio
+      className="mx-4 mt-4"
+      altura={ALTURA_DO_ESPACO_DO_MAPA}
+      paradas={paradas}
+      reserva={<ProximoDestino rotulo={rotulo} endereco={endereco} />}
+    />
   );
 }
 

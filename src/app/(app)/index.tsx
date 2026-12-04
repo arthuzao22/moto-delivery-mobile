@@ -20,6 +20,7 @@ import { MetricasDoDia } from '@/components/app/inicio/metricas-do-dia';
 import { SituacaoDoTurno, type EstadoDoTurno } from '@/components/app/inicio/situacao-do-turno';
 import { TelaDaRota } from '@/components/app/rota/tela-da-rota';
 import { FaixaDoTopo } from '@/components/app/faixa-do-topo';
+import { MapaDoInicio } from '@/components/app/mapa/mapa-do-inicio';
 import { NOME_DO_PRODUTO } from '@/lib/marca';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -28,6 +29,9 @@ import { abrirEconomiaDeBateria } from '@/gps/economia-de-bateria';
 import { segundoPlanoDisponivel } from '@/gps/rastreamento';
 
 type Estado = EstadoDoTurno;
+
+/** O mapa do Início com o turno aberto e sem rota: só a posição do aparelho. */
+const ALTURA_DO_MAPA = 180;
 
 /** O estado da tela sai do /app/inicio (documento 02 §2); nada aqui guarda estado próprio. */
 function estadoDo(inicio: DadosDoInicio): Estado {
@@ -122,6 +126,12 @@ function Conteudo({
           ? { aviso: 'No Expo Go, o GPS só funciona com o app aberto.' }
           : {})}
       />
+      {estado === 'sem_turno' ? null : (
+        <MapaDoInicio
+          altura={ALTURA_DO_MAPA}
+          reserva={<Text variante="secundario">Sem o mapa agora: ele volta quando o sinal voltar.</Text>}
+        />
+      )}
     </>
   );
 }

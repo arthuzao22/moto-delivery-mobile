@@ -36,6 +36,13 @@ function varianteAtual() {
 const IDENTIFICADOR = 'tec.zanart.zgo';
 const NOME = 'ZGo';
 const PRETO = '#0A0A0A';
+/**
+ * Mapa do Início: estilos vetoriais do OpenFreeMap (OpenStreetMap, sem chave, uso comercial
+ * permitido). Nunca tile.openstreetmap.org: a política dele proíbe uso pesado de app.
+ */
+const MAPA_ESTILO_PADRAO = 'https://tiles.openfreemap.org/styles/liberty';
+const MAPA_ESTILO_ESCURO_PADRAO = 'https://tiles.openfreemap.org/styles/dark';
+
 /** Projeto no EAS: identifica as builds e o endereço das atualizações pelo ar. */
 const PROJETO_EAS = '95136fd4-f517-4db2-94a6-f3fa78585879';
 
@@ -77,7 +84,9 @@ module.exports = ({ config }) => {
     slug: 'moto-delivery-mobile',
     scheme: 'motodelivery',
     /** Vai no X-App-Version: abaixo do APP_VERSAO_MINIMA da API (hoje 1.0.0), tudo dá 426. */
-    version: '1.0.0',
+    // 1.1.0: entrou o MapLibre (código nativo). Como o runtimeVersion segue a versão, a build nova não
+    // recebe atualização pelo ar feita para a 1.0.0, nem o contrário.
+    version: '1.1.0',
     orientation: 'portrait',
     icon: './assets/icon.png',
     userInterfaceStyle: 'automatic',
@@ -125,9 +134,16 @@ module.exports = ({ config }) => {
         { image: './assets/splash-icon.png', imageWidth: 160, backgroundColor: PRETO, resizeMode: 'contain' },
       ],
       ['expo-build-properties', { android: rede.android }],
+      // Mapa do Início (só nova arquitetura). A posição no mapa usa a permissão que o expo-location já pede.
+      '@maplibre/maplibre-react-native',
     ],
     experiments: { typedRoutes: true },
     /** O EAS não grava em configuração dinâmica: o id do projeto fica aqui. */
-    extra: { variante, eas: { projectId: PROJETO_EAS } },
+    extra: {
+      variante,
+      mapaEstiloUrl: process.env.EXPO_PUBLIC_MAPA_ESTILO_URL || MAPA_ESTILO_PADRAO,
+      mapaEstiloEscuroUrl: process.env.EXPO_PUBLIC_MAPA_ESTILO_ESCURO_URL || MAPA_ESTILO_ESCURO_PADRAO,
+      eas: { projectId: PROJETO_EAS },
+    },
   };
 };
