@@ -150,7 +150,11 @@ function Formulario({ parada, modo }: { readonly parada: Parada; readonly modo: 
   };
   const mandar = (): void => {
     if (itens === null) return;
-    acao.mutate({ entregaId: parada.entregaId, itens }, { onSuccess: () => router.back() });
+    acao.mutate(
+      { entregaId: parada.entregaId, itens },
+      // Já confirmada no painel: a ação de campo já voltou ao Início.
+      { onSuccess: (situacao) => (situacao === 'ja_resolvida' ? undefined : router.back()) },
+    );
   };
   const enviar = (): void => {
     if (itens === null) return;

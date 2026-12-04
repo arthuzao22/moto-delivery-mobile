@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import type { Inicio } from '@/api/turno';
 import { avancar } from '../avanco-otimista';
-import { dependentes, descricaoDoConflito, desfechoDo, esperaDaTentativa, type AcaoNaFila } from '../regras';
+import {
+  confirmacaoDoCorpo,
+  daMesmaEntrega,
+  dependentes,
+  descricaoDoConflito,
+  desfechoDo,
+  ehRegistroDePagamento,
+  entregaDoCaminho,
+  esperaDaTentativa,
+  type AcaoNaFila,
+} from '../regras';
 
 type Parada = NonNullable<Inicio['rotaAtiva']>['paradas'][number];
 
@@ -39,6 +49,7 @@ function parada(entregaId: string, status: string, ordem: number, aReceber = fal
     },
     comprovante: { exigido: 'nenhum', tipo: null, pendente: false },
     ausencia: null,
+    confirmadaNoPainel: false,
     acoesPermitidas: [],
   };
 }
@@ -172,5 +183,73 @@ describe('fila: nova tentativa e conflito', () => {
 describe('fila: prazo estourado no caminho', () => {
   it('408 de um proxy não descarta a ação', () => {
     expect(desfechoDo(408)).toBe('tentar_depois');
+  });
+});
+
+describe('fila: entrega confirmada no painel', () => {
+  const naEntrega = (id: number, entregaId: string, passo: string, grupo = 'rota'): AcaoNaFila => ({
+    ...acao(id, grupo),
+    caminho: `/app/entregas/${entregaId}/${passo}`,
+  });
+  const confirmada = (detalhes: Record<string, unknown>) => ({
+    erro: { codigo: 'entrega_confirmada_no_painel', mensagem: 'Entrega confirmada no painel', detalhes },
+  });
+
+  it('409 entrega_confirmada_no_painel já está resolvida; outro 409 continua conflito', () => {
+    expect(desfechoDo(409, confirmada({ entregaId: 'a' }))).toBe('ja_resolvida');
+    expect(desfechoDo(409, { erro: { codigo: 'transicao_invalida', mensagem: 'x' } })).toBe('conflito');
+    expect(desfechoDo(409)).toBe('conflito');
+    expect(desfechoDo(422, confirmada({}))).toBe('conflito');
+  });
+
+  it('lê a entrega e a divergência dos detalhes, com o caminho de reserva', () => {
+    const recusada = naEntrega(1, 'a', 'entregar');
+    expect(confirmacaoDoCorpo(recusada, confirmada({ entregaId: 'a', divergente: true }))).toEqual({
+      entregaId: 'a',
+      divergente: true,
+    });
+    expect(confirmacaoDoCorpo(recusada, confirmada({}))).toEqual({ entregaId: 'a', divergente: false });
+    expect(entregaDoCaminho('/app/entregas/a/recebimentos/corrigir')).toBe('a');
+    expect(entregaDoCaminho('/app/rotas/r/coletar')).toBeNull();
+  });
+
+  it('não derruba as ações das outras paradas nem o pagamento: sai só o resto da mesma entrega', () => {
+    const fila = [
+      naEntrega(1, 'a', 'cheguei'),
+      naEntrega(2, 'a', 'contato', 'contato'),
+      naEntrega(3, 'b', 'cheguei'),
+      naEntrega(4, 'a', 'recebimentos'),
+      naEntrega(5, 'a', 'entregar'),
+      naEntrega(6, 'b', 'entregar'),
+      { ...acao(7, 'ocorrencia'), caminho: '/app/ocorrencias' },
+    ];
+    const recusada = fila[0];
+    if (recusada === undefined) throw new Error('fila vazia');
+    // O pagamento (4) fica: ele precisa chegar à API, que o guarda como evidência.
+    expect(daMesmaEntrega(fila, recusada, 'a').map((item) => item.id)).toEqual([2, 5]);
+    // O conflito comum derrubaria as paradas seguintes do grupo, inclusive as da entrega b.
+    expect(dependentes(fila, recusada).map((item) => item.id)).toEqual([3, 4, 5, 6]);
+  });
+
+  it('reconhece o registro e a correção do pagamento pelo caminho', () => {
+    expect(ehRegistroDePagamento('/app/entregas/a/recebimentos')).toBe(true);
+    expect(ehRegistroDePagamento('/app/entregas/a/recebimentos/corrigir')).toBe(true);
+    expect(ehRegistroDePagamento('/app/entregas/a/entregar')).toBe(false);
+    expect(ehRegistroDePagamento('/app/entregas/a/recebimentos/outra')).toBe(false);
+    const fila = [naEntrega(1, 'a', 'cheguei'), naEntrega(2, 'a', 'recebimentos/corrigir')];
+    const recusada = fila[0];
+    if (recusada === undefined) throw new Error('fila vazia');
+    expect(daMesmaEntrega(fila, recusada, 'a')).toEqual([]);
+  });
+
+  it('sem saber a entrega, não tira nenhuma outra ação', () => {
+    const recusada = { ...acao(1, 'rota'), caminho: '/app/rotas/r/coletar' };
+    expect(daMesmaEntrega([recusada, naEntrega(2, 'a', 'cheguei')], recusada, null)).toEqual([]);
+  });
+
+  it('o avanço otimista não mexe na parada confirmada no painel', () => {
+    const dados = inicio([{ ...parada('a', 'entregue', 1), confirmadaNoPainel: true }]);
+    const depois = avancar(dados, { tipo: 'cheguei', entregaId: 'a' });
+    expect(daParada(depois, 'a')?.status).toBe('entregue');
   });
 });

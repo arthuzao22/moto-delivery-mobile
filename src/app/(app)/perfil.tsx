@@ -15,6 +15,7 @@ import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { BASE_DA_API, VERSAO_DO_APP } from '@/api/cliente';
 import { ehErroDaApi } from '@/api/erro-da-api';
 import { useEu } from '@/api/eu';
+import { useInicio } from '@/api/turno';
 import { useVinculos } from '@/api/vinculos';
 import { TelaDeAba } from '@/components/app/barra-de-abas';
 import { BarraDeAcao } from '@/components/app/barra-de-acao';
@@ -26,6 +27,7 @@ import { Card, LinhaDoCard } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
 import { formatarDataDoInstante } from '@/lib/datas';
+import { motivoDoSairTravado, situacaoDoSair } from '@/lib/pode-sair';
 import { PREFERENCIAS_DE_TEMA, type PreferenciaDeTema } from '@/lib/preferencia-de-tema';
 import { useCores, useTema } from '@/lib/provedor-de-tema';
 import { cn } from '@/lib/utils';
@@ -45,14 +47,25 @@ function iniciais(nome: string): string {
 }
 
 /**
- * Perfil (documento 02 §1): conta, quem vê a localização, aparência, diagnóstico e o sair,
- * disponível também em rota.
+ * Perfil (documento 02 §1): conta, quem vê a localização, aparência, diagnóstico e o sair, que
+ * fica impedido enquanto o turno estiver aberto (decisão de 03/12/2026).
  */
 export default function Perfil(): ReactNode {
   const eu = useEu();
   const vinculos = useVinculos();
   const { sair } = useSessao();
   const [saindo, setSaindo] = useState(false);
+  // Com o turno aberto (também pelo cache, sem sinal), sair largaria o GPS e a fila no meio do turno.
+  // Sem os dados do Início (abertura a frio sem sinal), não dá para saber: o Sair fica travado.
+  const inicio = useInicio();
+  const situacao = situacaoDoSair({
+    statusDoTurno: inicio.data === undefined ? undefined : (inicio.data.turno?.status ?? null),
+    statusDoErro: ehErroDaApi(inicio.error) ? inicio.error.status : null,
+    temErro: inicio.isError,
+    pausada: inicio.fetchStatus === 'paused',
+  });
+  const motivo = motivoDoSairTravado(situacao);
+  const travado = motivo !== null;
   const nome = eu.data?.usuario.nome ?? '';
   return (
     <TelaDeAba>
@@ -102,7 +115,9 @@ export default function Perfil(): ReactNode {
       <BarraDeAcao>
         <Button
           variante="contorno"
-          disabled={saindo}
+          disabled={saindo || travado}
+          accessibilityState={{ disabled: saindo || travado }}
+          {...(motivo === null ? {} : { accessibilityHint: motivo })}
           onPress={() => {
             setSaindo(true);
             void sair();
@@ -110,9 +125,15 @@ export default function Perfil(): ReactNode {
         >
           <Text>{saindo ? 'Saindo…' : 'Sair da conta'}</Text>
         </Button>
-        <Text variante="secundario" className="text-center text-xs">
-          Sair desliga o GPS do turno e apaga o que ainda esperava o sinal.
-        </Text>
+        {motivo !== null ? (
+          <Text accessibilityLiveRegion="polite" className="text-center font-semibold text-brand-text">
+            {motivo}
+          </Text>
+        ) : (
+          <Text variante="secundario" className="text-center text-xs">
+            Sair desliga o GPS do turno e apaga o que ainda esperava o sinal.
+          </Text>
+        )}
       </BarraDeAcao>
     </TelaDeAba>
   );

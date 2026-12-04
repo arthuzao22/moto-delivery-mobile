@@ -50,6 +50,9 @@ const MENSAGENS: Readonly<Record<string, string>> = {
   codigo_devolucao_invalido: 'Código de devolução errado.',
   codigo_devolucao_bloqueado: 'Código bloqueado após 5 tentativas. Peça ao restaurante um novo código.',
   codigo_devolucao_nao_gerado: 'Peça ao restaurante para gerar o código.',
+  // Não é erro do motoboy: o restaurante ou a central confirmou a entrega pelo painel.
+  entrega_confirmada_no_painel:
+    'Esta entrega já foi confirmada pelo restaurante ou pela central. A rota foi atualizada.',
   // Arquivos
   arquivo_nao_enviado: 'A foto não terminou de enviar. Tente de novo.',
   arquivo_nao_confirmado: 'A foto não terminou de enviar. Tente de novo.',

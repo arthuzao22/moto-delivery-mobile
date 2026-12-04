@@ -1169,6 +1169,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/entregas/{id}/confirmar-entrega": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirma no painel uma entrega com o pedido em mãos (motivo obrigatório; dispensa o comprovante). `pagamento` é obrigatório se falta receber (422 pagamento_obrigatorio), proibido se pago online (422 entrega_sem_cobranca); `comoPrevisto` só em dinheiro ou Pix (422 pagamento_exige_itens); soma acima do dobro do previsto: 422 valor_acima_do_previsto (detalhes.teto). Confirmada pelo restaurante, a central recebe uma ocorrência informativa. Depois, as ações do app na parada respondem 409 entrega_confirmada_no_painel */
+        post: operations["entregas.confirmarEntrega"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/rotas": {
         parameters: {
             query?: never;
@@ -1672,7 +1689,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Registra o que o cliente pagou (misto em várias partes). Diferente do previsto: divergente e ocorrência */
+        /** Registra o que o cliente pagou (misto em várias partes). Diferente do previsto: divergente e ocorrência. Entrega já confirmada no painel: 409 entrega_confirmada_no_painel com detalhes.divergente (vale o do painel; se diferir, o registro fica estornado como evidência e a central recebe uma ocorrência) */
         post: operations["recebimentos.registrar"];
         delete?: never;
         options?: never;
@@ -1689,7 +1706,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Corrige o recebimento já registrado enquanto a parada está na porta (até 2 vezes): estorna o anterior, grava o novo e abre uma ocorrência recebimento_divergente com o antes e o depois para a central conferir (as abertas continuam abertas). 422 recebimento_nao_registrado; 422 limite_de_correcoes na 3ª; 409 parada_concluida se o Entregar ou outra correção chegou antes */
+        /** Corrige o recebimento já registrado enquanto a parada está na porta (até 2 vezes): estorna o anterior, grava o novo e abre uma ocorrência recebimento_divergente com o antes e o depois para a central conferir (as abertas continuam abertas). 422 recebimento_nao_registrado; 422 limite_de_correcoes na 3ª; 409 parada_concluida se o Entregar ou outra correção chegou antes; 409 entrega_confirmada_no_painel como no registro */
         post: operations["recebimentos.corrigir"];
         delete?: never;
         options?: never;
@@ -2943,7 +2960,7 @@ export interface operations {
                                 /** @description empresa_motofrete ou restaurante */
                                 tipo: string;
                                 papel: string;
-                                permissoes: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
+                                permissoes: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
                             } | null;
                             vinculos: {
                                 /** Format: uuid */
@@ -3204,7 +3221,7 @@ export interface operations {
                                 /** @description empresa_motofrete ou restaurante */
                                 tipo: string;
                                 papel: string;
-                                permissoes: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
+                                permissoes: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
                             } | null;
                             vinculos: {
                                 /** Format: uuid */
@@ -3331,7 +3348,7 @@ export interface operations {
                                 /** @description empresa_motofrete ou restaurante */
                                 tipo: string;
                                 papel: string;
-                                permissoes: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
+                                permissoes: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
                             } | null;
                             vinculos: {
                                 /** Format: uuid */
@@ -3706,8 +3723,8 @@ export interface operations {
                             papel: "admin_empresa" | "operador" | "financeiro" | "admin_restaurante" | "atendente_restaurante" | "motoboy";
                             /** @enum {string} */
                             status: "convidado" | "ativo" | "suspenso";
-                            permissoesExtra: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
-                            permissoesNegadas: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
+                            permissoesExtra: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
+                            permissoesNegadas: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
                             ultimoLoginEm: string | null;
                         }[];
                         meta: {
@@ -3765,9 +3782,9 @@ export interface operations {
                     /** @enum {string} */
                     papel: "admin_empresa" | "operador" | "financeiro" | "admin_restaurante" | "atendente_restaurante" | "motoboy";
                     /** @default [] */
-                    permissoesExtra?: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
+                    permissoesExtra?: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
                     /** @default [] */
-                    permissoesNegadas?: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
+                    permissoesNegadas?: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
                 };
             };
         };
@@ -3791,8 +3808,8 @@ export interface operations {
                             papel: "admin_empresa" | "operador" | "financeiro" | "admin_restaurante" | "atendente_restaurante" | "motoboy";
                             /** @enum {string} */
                             status: "convidado" | "ativo" | "suspenso";
-                            permissoesExtra: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
-                            permissoesNegadas: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
+                            permissoesExtra: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
+                            permissoesNegadas: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
                             ultimoLoginEm: string | null;
                         };
                     };
@@ -3871,8 +3888,8 @@ export interface operations {
                 "application/json": {
                     /** @enum {string} */
                     papel?: "admin_empresa" | "operador" | "financeiro" | "admin_restaurante" | "atendente_restaurante" | "motoboy";
-                    permissoesExtra?: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
-                    permissoesNegadas?: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
+                    permissoesExtra?: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
+                    permissoesNegadas?: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
                     /** @enum {string} */
                     status?: "ativo" | "suspenso";
                 };
@@ -3898,8 +3915,8 @@ export interface operations {
                             papel: "admin_empresa" | "operador" | "financeiro" | "admin_restaurante" | "atendente_restaurante" | "motoboy";
                             /** @enum {string} */
                             status: "convidado" | "ativo" | "suspenso";
-                            permissoesExtra: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
-                            permissoesNegadas: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
+                            permissoesExtra: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
+                            permissoesNegadas: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
                             ultimoLoginEm: string | null;
                         };
                     };
@@ -10170,9 +10187,11 @@ export interface operations {
                                 expiraEm: string;
                             } | null;
                             distanciaEstimadaM: number | null;
+                            /** @description Entregue pela confirmação no painel (restaurante ou central) */
+                            confirmadaNoPainel: boolean;
                             /** Format: date-time */
                             criadoEm: string;
-                            acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
+                            acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_entrega" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
                         }[];
                         meta: {
                             /** @description Repasse em ?cursor= para a próxima página */
@@ -10331,9 +10350,11 @@ export interface operations {
                                 expiraEm: string;
                             } | null;
                             distanciaEstimadaM: number | null;
+                            /** @description Entregue pela confirmação no painel (restaurante ou central) */
+                            confirmadaNoPainel: boolean;
                             /** Format: date-time */
                             criadoEm: string;
-                            acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
+                            acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_entrega" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
                         };
                     };
                 };
@@ -10477,9 +10498,11 @@ export interface operations {
                                 expiraEm: string;
                             } | null;
                             distanciaEstimadaM: number | null;
+                            /** @description Entregue pela confirmação no painel (restaurante ou central) */
+                            confirmadaNoPainel: boolean;
                             /** Format: date-time */
                             criadoEm: string;
-                            acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
+                            acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_entrega" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
                             historico: {
                                 acao: string;
                                 de: string | null;
@@ -10614,9 +10637,11 @@ export interface operations {
                                 expiraEm: string;
                             } | null;
                             distanciaEstimadaM: number | null;
+                            /** @description Entregue pela confirmação no painel (restaurante ou central) */
+                            confirmadaNoPainel: boolean;
                             /** Format: date-time */
                             criadoEm: string;
-                            acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
+                            acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_entrega" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
                         };
                     };
                 };
@@ -10760,9 +10785,11 @@ export interface operations {
                                 expiraEm: string;
                             } | null;
                             distanciaEstimadaM: number | null;
+                            /** @description Entregue pela confirmação no painel (restaurante ou central) */
+                            confirmadaNoPainel: boolean;
                             /** Format: date-time */
                             criadoEm: string;
-                            acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
+                            acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_entrega" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
                         };
                     };
                 };
@@ -10929,9 +10956,11 @@ export interface operations {
                                 expiraEm: string;
                             } | null;
                             distanciaEstimadaM: number | null;
+                            /** @description Entregue pela confirmação no painel (restaurante ou central) */
+                            confirmadaNoPainel: boolean;
                             /** Format: date-time */
                             criadoEm: string;
-                            acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
+                            acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_entrega" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
                         };
                     };
                 };
@@ -11084,9 +11113,11 @@ export interface operations {
                                 expiraEm: string;
                             } | null;
                             distanciaEstimadaM: number | null;
+                            /** @description Entregue pela confirmação no painel (restaurante ou central) */
+                            confirmadaNoPainel: boolean;
                             /** Format: date-time */
                             criadoEm: string;
-                            acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
+                            acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_entrega" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
                         };
                     };
                 };
@@ -11325,9 +11356,11 @@ export interface operations {
                                 expiraEm: string;
                             } | null;
                             distanciaEstimadaM: number | null;
+                            /** @description Entregue pela confirmação no painel (restaurante ou central) */
+                            confirmadaNoPainel: boolean;
                             /** Format: date-time */
                             criadoEm: string;
-                            acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
+                            acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_entrega" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
                         };
                     };
                 };
@@ -11495,9 +11528,179 @@ export interface operations {
                                 expiraEm: string;
                             } | null;
                             distanciaEstimadaM: number | null;
+                            /** @description Entregue pela confirmação no painel (restaurante ou central) */
+                            confirmadaNoPainel: boolean;
                             /** Format: date-time */
                             criadoEm: string;
-                            acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
+                            acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_entrega" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
+                        };
+                    };
+                };
+            };
+            /** @description Dados inválidos (validacao, json_invalido) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Não encontrado, ou de outra organização */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Estado alterado por outra requisição */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Regra de negócio recusou (regra_violada e códigos específicos) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "entregas.confirmarEntrega": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Chave única por ação (8 a 100 caracteres). Repetir com o mesmo corpo devolve a mesma resposta. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    motivo: string;
+                    pagamento?: {
+                        /** @constant */
+                        comoPrevisto: true;
+                    } | {
+                        itens: {
+                            /** @enum {string} */
+                            forma: "dinheiro" | "cartao_credito" | "cartao_debito" | "pix" | "outro";
+                            valor: string;
+                            nsu?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            /** Format: uuid */
+                            id: string;
+                            codigo: string;
+                            codigoExterno: string | null;
+                            /** @enum {string} */
+                            status: "agendada" | "pendente_empresa" | "aguardando_rota" | "em_rota_planejada" | "atribuida" | "no_local_coleta" | "coletada" | "a_caminho" | "no_local_entrega" | "cliente_ausente" | "aguardando_decisao" | "retornando" | "entregue" | "devolvida" | "cancelada" | "extraviada";
+                            /** Format: uuid */
+                            restauranteId: string;
+                            /** Format: uuid */
+                            parceriaId: string;
+                            rotaId: string | null;
+                            ordemNaRota: number | null;
+                            origemLancamento: string;
+                            cliente: {
+                                nome: string;
+                                telefone: string | null;
+                            };
+                            coleta: {
+                                endereco: string;
+                                instrucoes: string | null;
+                            };
+                            destino: {
+                                cep: string | null;
+                                logradouro: string;
+                                numero: string | null;
+                                complemento: string | null;
+                                bairro: string | null;
+                                cidade: string | null;
+                                uf: string | null;
+                                referencia: string | null;
+                                lat: number | null;
+                                lng: number | null;
+                            };
+                            pagamento: {
+                                forma: string;
+                                valorACobrar: string;
+                                trocoPara: string | null;
+                                trocoNecessario: string | null;
+                                maquininhaDe: string | null;
+                                recebimentoStatus: string;
+                            };
+                            comprovanteExigido: string;
+                            observacoes: string | null;
+                            agendadaPara: string | null;
+                            cancelamento: {
+                                fase: string;
+                                motivo: string;
+                            } | null;
+                            ausencia: {
+                                /** Format: date-time */
+                                desde: string;
+                                /** Format: date-time */
+                                expiraEm: string;
+                            } | null;
+                            distanciaEstimadaM: number | null;
+                            /** @description Entregue pela confirmação no painel (restaurante ou central) */
+                            confirmadaNoPainel: boolean;
+                            /** Format: date-time */
+                            criadoEm: string;
+                            acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_entrega" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
                         };
                     };
                 };
@@ -13814,6 +14017,8 @@ export interface operations {
                                     /** Format: date-time */
                                     expiraEm: string;
                                 } | null;
+                                /** @description Entrega confirmada no painel: as ações da parada respondem 409 entrega_confirmada_no_painel */
+                                confirmadaNoPainel: boolean;
                                 /** @description Botões da parada; cada um é a rota POST /app/entregas/{id}/<ação> */
                                 acoesPermitidas: ("iniciar" | "cheguei" | "contato" | "recebimentos" | "corrigir_recebimento" | "comprovantes" | "ausente" | "recusada_pelo_cliente" | "entregar" | "devolver")[];
                             }[];
@@ -13993,6 +14198,8 @@ export interface operations {
                                     /** Format: date-time */
                                     expiraEm: string;
                                 } | null;
+                                /** @description Entrega confirmada no painel: as ações da parada respondem 409 entrega_confirmada_no_painel */
+                                confirmadaNoPainel: boolean;
                                 /** @description Botões da parada; cada um é a rota POST /app/entregas/{id}/<ação> */
                                 acoesPermitidas: ("iniciar" | "cheguei" | "contato" | "recebimentos" | "corrigir_recebimento" | "comprovantes" | "ausente" | "recusada_pelo_cliente" | "entregar" | "devolver")[];
                             }[];
@@ -14169,6 +14376,8 @@ export interface operations {
                                     /** Format: date-time */
                                     expiraEm: string;
                                 } | null;
+                                /** @description Entrega confirmada no painel: as ações da parada respondem 409 entrega_confirmada_no_painel */
+                                confirmadaNoPainel: boolean;
                                 /** @description Botões da parada; cada um é a rota POST /app/entregas/{id}/<ação> */
                                 acoesPermitidas: ("iniciar" | "cheguei" | "contato" | "recebimentos" | "corrigir_recebimento" | "comprovantes" | "ausente" | "recusada_pelo_cliente" | "entregar" | "devolver")[];
                             }[];
@@ -14350,6 +14559,8 @@ export interface operations {
                                     /** Format: date-time */
                                     expiraEm: string;
                                 } | null;
+                                /** @description Entrega confirmada no painel: as ações da parada respondem 409 entrega_confirmada_no_painel */
+                                confirmadaNoPainel: boolean;
                                 /** @description Botões da parada; cada um é a rota POST /app/entregas/{id}/<ação> */
                                 acoesPermitidas: ("iniciar" | "cheguei" | "contato" | "recebimentos" | "corrigir_recebimento" | "comprovantes" | "ausente" | "recusada_pelo_cliente" | "entregar" | "devolver")[];
                             }[];
@@ -14531,6 +14742,8 @@ export interface operations {
                                     /** Format: date-time */
                                     expiraEm: string;
                                 } | null;
+                                /** @description Entrega confirmada no painel: as ações da parada respondem 409 entrega_confirmada_no_painel */
+                                confirmadaNoPainel: boolean;
                                 /** @description Botões da parada; cada um é a rota POST /app/entregas/{id}/<ação> */
                                 acoesPermitidas: ("iniciar" | "cheguei" | "contato" | "recebimentos" | "corrigir_recebimento" | "comprovantes" | "ausente" | "recusada_pelo_cliente" | "entregar" | "devolver")[];
                             }[];
@@ -14712,6 +14925,8 @@ export interface operations {
                                     /** Format: date-time */
                                     expiraEm: string;
                                 } | null;
+                                /** @description Entrega confirmada no painel: as ações da parada respondem 409 entrega_confirmada_no_painel */
+                                confirmadaNoPainel: boolean;
                                 /** @description Botões da parada; cada um é a rota POST /app/entregas/{id}/<ação> */
                                 acoesPermitidas: ("iniciar" | "cheguei" | "contato" | "recebimentos" | "corrigir_recebimento" | "comprovantes" | "ausente" | "recusada_pelo_cliente" | "entregar" | "devolver")[];
                             }[];
@@ -15016,6 +15231,8 @@ export interface operations {
                                     /** Format: date-time */
                                     expiraEm: string;
                                 } | null;
+                                /** @description Entrega confirmada no painel: as ações da parada respondem 409 entrega_confirmada_no_painel */
+                                confirmadaNoPainel: boolean;
                                 /** @description Botões da parada; cada um é a rota POST /app/entregas/{id}/<ação> */
                                 acoesPermitidas: ("iniciar" | "cheguei" | "contato" | "recebimentos" | "corrigir_recebimento" | "comprovantes" | "ausente" | "recusada_pelo_cliente" | "entregar" | "devolver")[];
                             }[];
@@ -15198,6 +15415,8 @@ export interface operations {
                                     /** Format: date-time */
                                     expiraEm: string;
                                 } | null;
+                                /** @description Entrega confirmada no painel: as ações da parada respondem 409 entrega_confirmada_no_painel */
+                                confirmadaNoPainel: boolean;
                                 /** @description Botões da parada; cada um é a rota POST /app/entregas/{id}/<ação> */
                                 acoesPermitidas: ("iniciar" | "cheguei" | "contato" | "recebimentos" | "corrigir_recebimento" | "comprovantes" | "ausente" | "recusada_pelo_cliente" | "entregar" | "devolver")[];
                             }[];
@@ -15385,6 +15604,8 @@ export interface operations {
                                     /** Format: date-time */
                                     expiraEm: string;
                                 } | null;
+                                /** @description Entrega confirmada no painel: as ações da parada respondem 409 entrega_confirmada_no_painel */
+                                confirmadaNoPainel: boolean;
                                 /** @description Botões da parada; cada um é a rota POST /app/entregas/{id}/<ação> */
                                 acoesPermitidas: ("iniciar" | "cheguei" | "contato" | "recebimentos" | "corrigir_recebimento" | "comprovantes" | "ausente" | "recusada_pelo_cliente" | "entregar" | "devolver")[];
                             }[];
@@ -15567,6 +15788,8 @@ export interface operations {
                                     /** Format: date-time */
                                     expiraEm: string;
                                 } | null;
+                                /** @description Entrega confirmada no painel: as ações da parada respondem 409 entrega_confirmada_no_painel */
+                                confirmadaNoPainel: boolean;
                                 /** @description Botões da parada; cada um é a rota POST /app/entregas/{id}/<ação> */
                                 acoesPermitidas: ("iniciar" | "cheguei" | "contato" | "recebimentos" | "corrigir_recebimento" | "comprovantes" | "ausente" | "recusada_pelo_cliente" | "entregar" | "devolver")[];
                             }[];
@@ -18003,6 +18226,9 @@ export interface operations {
                                 trocoDado: string;
                                 /** Format: date-time */
                                 recebidoEm: string;
+                                /** @enum {string} */
+                                origem: "app" | "painel";
+                                registradoPor: string | null;
                             }[];
                             acertos: {
                                 /** Format: uuid */
@@ -23068,6 +23294,8 @@ export interface operations {
                                         /** Format: date-time */
                                         expiraEm: string;
                                     } | null;
+                                    /** @description Entrega confirmada no painel: as ações da parada respondem 409 entrega_confirmada_no_painel */
+                                    confirmadaNoPainel: boolean;
                                     /** @description Botões da parada; cada um é a rota POST /app/entregas/{id}/<ação> */
                                     acoesPermitidas: ("iniciar" | "cheguei" | "contato" | "recebimentos" | "corrigir_recebimento" | "comprovantes" | "ausente" | "recusada_pelo_cliente" | "entregar" | "devolver")[];
                                 }[];
@@ -23176,6 +23404,7 @@ export interface operations {
                                     recebimentoStatus: string;
                                 };
                                 ganho: string | null;
+                                confirmadaNoPainel: boolean;
                             }[];
                         };
                     };

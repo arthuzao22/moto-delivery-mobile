@@ -33,6 +33,8 @@ export default function LayoutDoApp(): ReactNode {
         <Stack.Screen name="caixa" options={{ animation: 'none' }} />
         <Stack.Screen name="extrato" options={{ animation: 'none' }} />
         <Stack.Screen name="perfil" options={{ animation: 'none' }} />
+        {/* A parada em detalhe: tela empilhada com voltar, aberta pelo resumo da rota no Início. */}
+        <Stack.Screen name="entrega/[id]/index" />
         <Stack.Screen name="entrega/[id]/pagamento" options={{ presentation: 'modal' }} />
         <Stack.Screen name="ocorrencia" options={{ presentation: 'modal' }} />
         <Stack.Screen name="entrega/[id]/recusa" options={{ presentation: 'modal' }} />

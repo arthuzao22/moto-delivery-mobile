@@ -10,7 +10,7 @@ import {
   type Inicio as DadosDoInicio,
 } from '@/api/turno';
 import { AvisoDeEconomiaDeBateria } from '@/components/app/aviso-de-economia-de-bateria';
-import { AvisoDeConflito } from '@/components/app/aviso-de-sinal';
+import { AvisoDeConflito, AvisoDeEntregaConfirmada } from '@/components/app/aviso-de-sinal';
 import { TelaDeAba } from '@/components/app/barra-de-abas';
 import { BarraDeAcao } from '@/components/app/barra-de-acao';
 import { CartaoDeNotificacoes } from '@/components/app/cartao-de-notificacoes';
@@ -68,6 +68,7 @@ export default function Inicio(): ReactNode {
         <FaixaDoTopo titulo={NOME_DO_PRODUTO} />
         <View className="gap-4 px-4 pt-4 empty:hidden">
           <AvisoDeConflito />
+          <AvisoDeEntregaConfirmada />
           <AvisoDeEconomiaDeBateria turnoAberto />
         </View>
         <TelaDaRota rota={rota} />
@@ -79,6 +80,7 @@ export default function Inicio(): ReactNode {
       <FaixaDoTopo titulo={NOME_DO_PRODUTO} />
       <ScrollView contentContainerClassName="gap-4 px-4 py-6">
         <AvisoDeConflito />
+        <AvisoDeEntregaConfirmada />
         <AvisoDeEconomiaDeBateria turnoAberto={estado !== null && estado !== 'sem_turno'} />
         <CabecalhoDoDia />
         <MetricasDoDia />

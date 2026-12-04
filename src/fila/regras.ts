@@ -17,7 +17,11 @@ export interface AcaoNaFila {
   readonly descricao: string;
 }
 
-export type Desfecho = 'concluida' | 'tentar_depois' | 'conflito';
+/**
+ * `ja_resolvida`: a entrega foi confirmada no painel (restaurante ou central) enquanto a ação
+ * esperava o sinal. Não é erro do motoboy: a ação sai da fila sem alarme e sem derrubar as outras paradas.
+ */
+export type Desfecho = 'concluida' | 'tentar_depois' | 'conflito' | 'ja_resolvida';
 
 const STATUS_NAO_AUTENTICADO = 401;
 const STATUS_LIMITE = 429;
@@ -28,15 +32,61 @@ const STATUS_PRAZO = 408;
 const STATUS_ERRO_DO_SERVIDOR = 500;
 const STATUS_CLIENTE = 400;
 const STATUS_SUCESSO_MAXIMO = 299;
+const STATUS_CONFLITO = 409;
+/** O código que a API devolve em toda ação de parada depois da confirmação pelo painel. */
+export const CODIGO_CONFIRMADA_NO_PAINEL = 'entrega_confirmada_no_painel';
+
+/** O `erro` do corpo de resposta (`{ erro: { codigo, detalhes } }`), se vier nessa forma. */
+function erroDoCorpo(corpo: unknown): object | null {
+  if (typeof corpo !== 'object' || corpo === null) return null;
+  const erro: unknown = Reflect.get(corpo, 'erro');
+  return typeof erro === 'object' && erro !== null ? erro : null;
+}
+
+/** O `codigo` estável do erro no corpo da resposta, ou null quando não há. */
+export function codigoDoCorpo(corpo: unknown): string | null {
+  const erro = erroDoCorpo(corpo);
+  const codigo: unknown = erro === null ? undefined : Reflect.get(erro, 'codigo');
+  return typeof codigo === 'string' ? codigo : null;
+}
+
+/** A entrega de uma ação de parada, pelo caminho (/app/entregas/<id>/...); null nas outras. */
+export function entregaDoCaminho(caminho: string): string | null {
+  const encontrado = /^\/app\/entregas\/([^/]+)\//.exec(caminho);
+  return encontrado?.[1] ?? null;
+}
+
+/** A entrega confirmada no painel: o que a API disse em `detalhes`, com o caminho de reserva. */
+export interface ConfirmacaoNoPainel {
+  readonly entregaId: string | null;
+  /** O pagamento registrado pelo motoboy não bateu com o do painel: a central vai conferir. */
+  readonly divergente: boolean;
+}
+
+export function confirmacaoDoCorpo(acao: AcaoNaFila, corpo: unknown): ConfirmacaoNoPainel {
+  const erro = erroDoCorpo(corpo);
+  const detalhes: unknown = erro === null ? undefined : Reflect.get(erro, 'detalhes');
+  const lido = (campo: string): unknown =>
+    typeof detalhes === 'object' && detalhes !== null ? Reflect.get(detalhes, campo) : undefined;
+  const entregaId = lido('entregaId');
+  return {
+    entregaId: typeof entregaId === 'string' ? entregaId : entregaDoCaminho(acao.caminho),
+    divergente: lido('divergente') === true,
+  };
+}
 
 /**
  * O que fazer com a ação depois de uma tentativa. Sem resposta (sem rede), 401 (a sessão se resolve
- * à parte), 408, 426 (app desatualizado), 429 e erro do servidor: tenta depois. 4xx: a API recusou de vez (estado mudou, regra),
- * então é conflito e a ação sai da fila.
+ * à parte), 408, 426 (app desatualizado), 429 e erro do servidor: tenta depois. 409
+ * `entrega_confirmada_no_painel`: já resolvida no painel. Outro 4xx: a API recusou de vez (estado
+ * mudou, regra), então é conflito e a ação sai da fila.
  */
-export function desfechoDo(status: number | null): Desfecho {
+export function desfechoDo(status: number | null, corpo: unknown = null): Desfecho {
   if (status === null) return 'tentar_depois';
   if (status <= STATUS_SUCESSO_MAXIMO) return 'concluida';
+  if (status === STATUS_CONFLITO && codigoDoCorpo(corpo) === CODIGO_CONFIRMADA_NO_PAINEL) {
+    return 'ja_resolvida';
+  }
   if (
     status === STATUS_NAO_AUTENTICADO ||
     status === STATUS_APP_DESATUALIZADO ||
@@ -52,6 +102,34 @@ export function desfechoDo(status: number | null): Desfecho {
 /** As ações que dependem da que deu conflito: as seguintes do mesmo grupo, que a API também recusaria. */
 export function dependentes(fila: readonly AcaoNaFila[], conflito: AcaoNaFila): AcaoNaFila[] {
   return fila.filter((acao) => acao.grupo === conflito.grupo && acao.id > conflito.id);
+}
+
+/**
+ * Registro (ou correção) do pagamento recebido pelo motoboy. Mesmo com a entrega confirmada no
+ * painel, ele precisa chegar à API: lá fica guardado estornado como evidência e, se divergir do
+ * painel, abre ocorrência para a central.
+ */
+export function ehRegistroDePagamento(caminho: string): boolean {
+  return /^\/app\/entregas\/[^/]+\/recebimentos(\/corrigir)?$/.test(caminho);
+}
+
+/**
+ * As outras ações da entrega já confirmada no painel, de qualquer grupo (ex.: o contato): a API
+ * recusaria todas. Os registros de pagamento ficam na fila e são enviados (cada um recebe o próprio
+ * 409, com `divergente`). As das outras paradas continuam na fila.
+ */
+export function daMesmaEntrega(
+  fila: readonly AcaoNaFila[],
+  resolvida: AcaoNaFila,
+  entregaId: string | null,
+): AcaoNaFila[] {
+  if (entregaId === null) return [];
+  return fila.filter(
+    (acao) =>
+      acao.id !== resolvida.id &&
+      entregaDoCaminho(acao.caminho) === entregaId &&
+      !ehRegistroDePagamento(acao.caminho),
+  );
 }
 
 /**

@@ -8,13 +8,17 @@ import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { BotoesDeNavegacao } from './botoes-de-navegacao';
 import { AvisarACentral, ErroDaAcao } from './acoes-comuns';
-import { ParadaDaVez } from './parada-da-vez';
+import { EspacoDoMapa } from './espaco-do-mapa';
+import { ResumoDaRota } from './resumo-da-rota';
 
-/** A rota aceita, guiada pelo status dela (documento 02 §2): restaurante, coleta e paradas. */
+/**
+ * A rota aceita no Início, guiada pelo status dela (documento 02 §2): restaurante e coleta são da
+ * rota inteira e ficam aqui; depois, o resumo das paradas, cada uma com o detalhe em tela própria.
+ */
 export function TelaDaRota({ rota }: { readonly rota: RotaAtiva }): ReactNode {
   if (rota.status === 'aceita') return <IndoAoRestaurante rota={rota} />;
   if (rota.status === 'em_coleta') return <Coleta key={rota.id} rota={rota} />;
-  return <ParadaDaVez rota={rota} />;
+  return <ResumoDaRota rota={rota} />;
 }
 
 function IndoAoRestaurante({ rota }: { readonly rota: RotaAtiva }): ReactNode {
@@ -22,6 +26,11 @@ function IndoAoRestaurante({ rota }: { readonly rota: RotaAtiva }): ReactNode {
   const primeira = rota.paradas[0];
   return (
     <>
+      <EspacoDoMapa
+        rotulo="Restaurante"
+        endereco={primeira?.coleta.endereco ?? null}
+        paradas={rota.paradas}
+      />
       <ScrollView contentContainerClassName="gap-4 px-4 py-6">
         <Text variante="eyebrow">{`Rota ${rota.codigo} · coleta`}</Text>
         <View className="gap-1 rounded-2xl border border-border bg-card p-4">

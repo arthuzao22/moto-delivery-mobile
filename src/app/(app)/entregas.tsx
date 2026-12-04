@@ -15,7 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
 import { diaLocal, formatarDia, formatarHora } from '@/lib/datas';
 import { formatarReais } from '@/lib/dinheiro';
-import { aparenciaDoEstado, FORMAS_DE_PAGAMENTO } from '@/lib/estados-da-entrega';
+import { aparenciaDoEstado, CONFIRMADA_NO_PAINEL, FORMAS_DE_PAGAMENTO } from '@/lib/estados-da-entrega';
 import { periodoDoAtalho, type Periodo } from '@/lib/periodo';
 import { useCores } from '@/lib/provedor-de-tema';
 
@@ -129,6 +129,7 @@ function CartaoDaEntrega({ entrega }: { readonly entrega: EntregaDoHistorico }):
         </View>
         <Badge rotulo={estado.rotulo} variante={estado.variante} icone={estado.icone} />
       </View>
+      {entrega.confirmadaNoPainel ? <Badge {...CONFIRMADA_NO_PAINEL} /> : null}
       <View className="gap-1.5">
         <Detalhe
           icone={User}

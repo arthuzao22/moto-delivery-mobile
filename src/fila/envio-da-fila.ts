@@ -2,15 +2,28 @@ import { BASE_DA_API, fetchDaApi, VERSAO_DO_APP } from '@/api/cliente';
 import { lerTokens } from '@/sessao/armazem';
 import { paraErroDaApi, type ErroDaApi } from '@/api/erro-da-api';
 import { guardar, pendentes, remover, type NovaAcao } from './armazem-da-fila';
-import { dependentes, descricaoDoConflito, desfechoDo, esperaDaTentativa, type AcaoNaFila } from './regras';
+import {
+  confirmacaoDoCorpo,
+  daMesmaEntrega,
+  dependentes,
+  descricaoDoConflito,
+  desfechoDo,
+  esperaDaTentativa,
+  type AcaoNaFila,
+  type ConfirmacaoNoPainel,
+} from './regras';
 
-/** O que a tela mostra da fila: o selo "aguardando sinal" e o último conflito. */
+/**
+ * O que a tela mostra da fila: o selo "aguardando sinal", o último conflito e as entregas que o
+ * painel confirmou enquanto as ações delas esperavam (aviso informativo, sem alarme).
+ */
 export interface EstadoDaFila {
   readonly pendentes: number;
   readonly conflito: { readonly descricao: string; readonly mensagem: string } | null;
+  readonly confirmadas: readonly ConfirmacaoNoPainel[];
 }
 
-let estado: EstadoDaFila = { pendentes: 0, conflito: null };
+let estado: EstadoDaFila = { pendentes: 0, conflito: null, confirmadas: [] };
 const ouvintes = new Set<() => void>();
 
 function publicar(mudanca: Partial<EstadoDaFila>): void {
@@ -29,6 +42,21 @@ export function ouvirFila(ouvinte: () => void): () => void {
 
 export function dispensarConflito(): void {
   publicar({ conflito: null });
+}
+
+export function dispensarConfirmadas(): void {
+  publicar({ confirmadas: [] });
+}
+
+/** Uma entrega aparece uma vez só no aviso; basta uma ação divergente para avisar da central. */
+function comConfirmada(
+  lista: readonly ConfirmacaoNoPainel[],
+  nova: ConfirmacaoNoPainel,
+): ConfirmacaoNoPainel[] {
+  const mesma = lista.find((item) => item.entregaId !== null && item.entregaId === nova.entregaId);
+  if (mesma === undefined) return [...lista, nova];
+  const junta = { entregaId: mesma.entregaId, divergente: mesma.divergente || nova.divergente };
+  return lista.map((item) => (item === mesma ? junta : item));
 }
 
 type Resultado = { readonly status: number | null; readonly corpo: unknown };
@@ -51,17 +79,35 @@ async function enviar(acao: AcaoNaFila): Promise<Resultado> {
   }
 }
 
-/** Desfecho de cada ação nesta rodada: quem enfileirou espera pelo dela. */
-const desfechos = new Map<number, { concluida: true } | { erro: ErroDaApi }>();
+type DesfechoDaAcao = { readonly situacao: 'concluida' | 'ja_resolvida' } | { readonly erro: ErroDaApi };
 
-/** Uma ação: concluída ou em conflito sai da fila; sem sinal, devolve false e a rodada para. */
+/** Desfecho de cada ação nesta rodada: quem enfileirou espera pelo dela. */
+const desfechos = new Map<number, DesfechoDaAcao>();
+
+/**
+ * Entrega confirmada no painel: sai a ação e as outras da mesma entrega (a API recusaria todas),
+ * sem derrubar as das outras paradas nem publicar conflito. O motoboy só fica sabendo, com calma.
+ */
+async function jaResolvida(acao: AcaoNaFila, fila: readonly AcaoNaFila[], corpo: unknown): Promise<void> {
+  const confirmacao = confirmacaoDoCorpo(acao, corpo);
+  const mesmas = daMesmaEntrega(fila, acao, confirmacao.entregaId);
+  [acao, ...mesmas].forEach((item) => desfechos.set(item.id, { situacao: 'ja_resolvida' }));
+  await remover([acao.id, ...mesmas.map((item) => item.id)]);
+  publicar({ confirmadas: comConfirmada(estado.confirmadas, confirmacao) });
+}
+
+/** Uma ação: concluída, já resolvida ou em conflito sai da fila; sem sinal, devolve false e a rodada para. */
 async function processar(acao: AcaoNaFila, fila: readonly AcaoNaFila[]): Promise<boolean> {
   const { status, corpo } = await enviar(acao);
-  const desfecho = desfechoDo(status);
+  const desfecho = desfechoDo(status, corpo);
   if (desfecho === 'tentar_depois') return false;
   if (desfecho === 'concluida') {
-    desfechos.set(acao.id, { concluida: true });
+    desfechos.set(acao.id, { situacao: 'concluida' });
     await remover([acao.id]);
+    return true;
+  }
+  if (desfecho === 'ja_resolvida') {
+    await jaResolvida(acao, fila, corpo);
     return true;
   }
   const erro = paraErroDaApi(status ?? 0, corpo);
@@ -130,11 +176,14 @@ export async function enviarFilaAntesDeLer(): Promise<void> {
   if ((await pendentes()).length > 0) await enviarFila();
 }
 
+export type SituacaoDoEnvio = 'enviada' | 'pendente' | 'ja_resolvida';
+
 /**
  * Guarda a ação (com a chave e a hora do toque) e tenta enviar. "pendente": ficou esperando o
- * sinal, e a tela avança de forma otimista. Conflito vira o erro da API, como numa chamada direta.
+ * sinal, e a tela avança de forma otimista. "ja_resolvida": a entrega já foi confirmada no painel
+ * (não é erro; o aviso informativo já foi publicado). Conflito vira o erro da API, como numa chamada direta.
  */
-export async function enfileirar(acao: NovaAcao): Promise<'enviada' | 'pendente'> {
+export async function enfileirar(acao: NovaAcao): Promise<SituacaoDoEnvio> {
   const id = await guardar(acao);
   publicar({ pendentes: estado.pendentes + 1 });
   await enviarFila();
@@ -142,5 +191,5 @@ export async function enfileirar(acao: NovaAcao): Promise<'enviada' | 'pendente'
   desfechos.delete(id);
   if (desfecho === undefined) return 'pendente';
   if ('erro' in desfecho) throw desfecho.erro;
-  return 'enviada';
+  return desfecho.situacao === 'ja_resolvida' ? 'ja_resolvida' : 'enviada';
 }

@@ -67,7 +67,8 @@ export default function Recusa(): ReactNode {
           onPress={() =>
             recusada.mutate(
               { entregaId: id, tipo, motivo: motivo.trim() },
-              { onSuccess: () => router.back() },
+              // Já confirmada no painel: a ação de campo já voltou ao Início.
+              { onSuccess: (situacao) => (situacao === 'ja_resolvida' ? undefined : router.back()) },
             )
           }
         >

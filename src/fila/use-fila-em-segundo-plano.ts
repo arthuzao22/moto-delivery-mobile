@@ -7,8 +7,8 @@ import { enviarNaOrdem } from './ordem-de-envio';
 
 /**
  * A fila também é enviada sem ninguém esperando (sinal voltando, app abrindo). Quando ela anda
- * (ações enviadas ou recusadas), a previsão otimista da tela deixa de valer: o Início é lido de novo
- * na API. Sem isso, a tela ficaria presa ao que o app previu offline.
+ * (ações enviadas, recusadas ou já confirmadas no painel), a previsão otimista da tela deixa de
+ * valer: o Início é lido de novo na API. Sem isso, a tela ficaria presa ao que o app previu offline.
  */
 export function useFilaEmSegundoPlano(): void {
   const clienteDeConsultas = useQueryClient();
@@ -19,7 +19,8 @@ export function useFilaEmSegundoPlano(): void {
       const atual = lerEstado();
       const andou =
         atual.pendentes < anterior.pendentes ||
-        (atual.conflito !== null && atual.conflito !== anterior.conflito);
+        (atual.conflito !== null && atual.conflito !== anterior.conflito) ||
+        atual.confirmadas.some((item, indice) => item !== anterior.confirmadas[indice]);
       anterior = atual;
       if (andou) void clienteDeConsultas.invalidateQueries({ queryKey: ['inicio'] });
     });

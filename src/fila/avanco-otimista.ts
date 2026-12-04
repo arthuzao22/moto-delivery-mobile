@@ -74,6 +74,8 @@ function iniciarProxima(paradas: readonly Parada[]): Parada[] {
 }
 
 function avancarParada(parada: Parada, tipo: AcaoDeCampo['tipo']): Parada {
+  // Confirmada no painel pela API: o que vale é a confirmação; a previsão não mexe nela.
+  if (parada.confirmadaNoPainel) return parada;
   if (tipo === 'cheguei') return { ...parada, status: 'no_local_entrega', acoesPermitidas: naPorta(parada) };
   if (tipo === 'recebimento') {
     const paga = { ...parada, pagamento: { ...parada.pagamento, recebimentoStatus: 'recebido' } };

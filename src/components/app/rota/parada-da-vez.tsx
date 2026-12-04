@@ -18,10 +18,11 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { formatarReais } from '@/lib/dinheiro';
-import { aparenciaDoEstado } from '@/lib/estados-da-entrega';
+import { aparenciaDoEstado, CONFIRMADA_NO_PAINEL } from '@/lib/estados-da-entrega';
 import { useCores } from '@/lib/provedor-de-tema';
 import { linkDoDiscador, linkDoWhatsapp } from '@/lib/navegacao';
-import { paradaAtual, progresso } from '@/lib/parada-atual';
+import { paradaAtual } from '@/lib/parada-atual';
+import { linhasDoResumo } from '@/lib/resumo-da-rota';
 import { BotoesDeNavegacao } from './botoes-de-navegacao';
 import { ProgressoDasParadas } from './progresso-das-paradas';
 import { SituacaoDaPorta } from './situacao-da-porta';
@@ -43,23 +44,42 @@ const MAQUININHA: Readonly<Record<string, string>> = {
   motoboy: 'Sua maquininha',
 };
 
-export function ParadaDaVez({ rota }: { readonly rota: RotaAtiva }): ReactNode {
-  const parada = paradaAtual(rota.paradas);
-  const { feitas, total } = progresso(rota.paradas);
-  if (parada === null) {
-    return (
-      <ScrollView contentContainerClassName="gap-4 px-4 py-6">
-        <Text variante="titulo">Fechando a rota…</Text>
-        <Text variante="secundario">Todas as paradas foram atendidas.</Text>
-      </ScrollView>
-    );
-  }
+/**
+ * O detalhe de uma parada da rota, pelo id (aberto a partir do resumo no Início): o motoboy entra
+ * e sai quando quiser. Os botões vêm só do `acoesPermitidas` da própria parada.
+ */
+export function DetalheDaParada({
+  rota,
+  entregaId,
+}: {
+  readonly rota: RotaAtiva;
+  readonly entregaId: string;
+}): ReactNode {
+  const linhas = linhasDoResumo(rota.paradas);
+  const linha = linhas.find((item) => item.parada.entregaId === entregaId);
+  if (linha === undefined) return null;
+  const { parada, numero } = linha;
+  const total = linhas.filter((item) => item.numero !== null).length;
+  const daVez = paradaAtual(rota.paradas);
   return (
     <>
       <ScrollView contentContainerClassName="gap-4 px-4 py-6">
         <ProgressoDasParadas paradas={rota.paradas} atualId={parada.entregaId} />
-        <Text variante="eyebrow">{`Parada ${Math.min(feitas + 1, total)} de ${total} · ${parada.codigo}`}</Text>
+        <Text variante="eyebrow">
+          {numero === null ? parada.codigo : `Parada ${numero} de ${total} · ${parada.codigo}`}
+        </Text>
         <CartaoDaParada parada={parada} />
+        {parada.confirmadaNoPainel ? (
+          <Aviso
+            icone={CONFIRMADA_NO_PAINEL.icone}
+            texto={
+              parada.pagamento.recebimentoStatus === 'divergente'
+                ? 'O restaurante ou a central confirmou esta entrega pelo painel. O pagamento que você registrou ficou para a central conferir.'
+                : 'O restaurante ou a central confirmou esta entrega pelo painel. Não precisa fazer mais nada nela.'
+            }
+            neutro
+          />
+        ) : null}
         <Pagamento parada={parada} />
         {parada.comprovante.pendente ? (
           <Aviso texto="Esta entrega exige comprovante. A foto pelo app chega na próxima etapa; até lá, fale com a central." />
@@ -70,8 +90,32 @@ export function ParadaDaVez({ rota }: { readonly rota: RotaAtiva }): ReactNode {
         ) : null}
         <Contato parada={parada} />
       </ScrollView>
-      <AcoesDaParada parada={parada} />
+      {linha.feita ? (
+        <ParadaConcluida
+          proximaId={daVez === null || daVez.entregaId === entregaId ? null : daVez.entregaId}
+        />
+      ) : (
+        <AcoesDaParada parada={parada} />
+      )}
     </>
+  );
+}
+
+/** Parada terminada: segue para a da vez ou volta ao resumo no Início. */
+function ParadaConcluida({ proximaId }: { readonly proximaId: string | null }): ReactNode {
+  const router = useRouter();
+  const voltar = (): void => (router.canGoBack() ? router.back() : router.replace('/'));
+  return (
+    <BarraDeAcao>
+      {proximaId === null ? null : (
+        <Button onPress={() => router.replace({ pathname: '/entrega/[id]', params: { id: proximaId } })}>
+          <Text>Próxima parada</Text>
+        </Button>
+      )}
+      <Button variante={proximaId === null ? 'primario' : 'fantasma'} onPress={voltar}>
+        <Text>Voltar à rota</Text>
+      </Button>
+    </BarraDeAcao>
   );
 }
 
@@ -85,7 +129,10 @@ function CartaoDaParada({ parada }: { readonly parada: Parada }): ReactNode {
         <Text variante="titulo" className="flex-1">
           {parada.cliente}
         </Text>
-        <Badge rotulo={estado.rotulo} variante={estado.variante} icone={estado.icone} />
+        <View className="items-end gap-1.5">
+          <Badge rotulo={estado.rotulo} variante={estado.variante} icone={estado.icone} />
+          {parada.confirmadaNoPainel ? <Badge {...CONFIRMADA_NO_PAINEL} /> : null}
+        </View>
       </View>
       <View className="flex-row gap-3">
         <MapPin color={cores.brandText} size={TAMANHO_DO_ICONE} strokeWidth={2} />

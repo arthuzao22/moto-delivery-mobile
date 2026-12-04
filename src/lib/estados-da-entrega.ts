@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Circle,
   MapPin,
+  MonitorCheck,
   Package,
   PackageX,
   SearchX,
@@ -36,6 +37,13 @@ const ESTADOS: Readonly<Record<string, AparenciaDeEstado>> = {
   devolvida: { rotulo: 'Devolvida', variante: 'apagado', icone: PackageX },
   cancelada: { rotulo: 'Cancelada', variante: 'apagado', icone: XCircle },
   extraviada: { rotulo: 'Extraviada', variante: 'apagado', icone: SearchX },
+};
+
+/** Selo de quem a API diz ter sido confirmada no painel (restaurante ou central). */
+export const CONFIRMADA_NO_PAINEL: AparenciaDeEstado = {
+  rotulo: 'Confirmada no painel',
+  variante: 'contorno',
+  icone: MonitorCheck,
 };
 
 export function aparenciaDoEstado(status: string): AparenciaDeEstado {

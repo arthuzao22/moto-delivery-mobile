@@ -34,7 +34,9 @@ export default function Devolucao(): ReactNode {
     devolver.mutate(
       { entregaId: id, codigoDevolucao: codigo },
       {
-        onSuccess: () => {
+        onSuccess: (situacao) => {
+          // Já confirmada no painel: a ação de campo já voltou ao Início.
+          if (situacao === 'ja_resolvida') return;
           void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
           router.back();
         },
