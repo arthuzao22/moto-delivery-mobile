@@ -229,7 +229,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Dados cadastrais da organização ativa */
+        /** Dados cadastrais da organização ativa, com o código de conexão */
         get: operations["organizacao.obter"];
         put?: never;
         post?: never;
@@ -238,6 +238,23 @@ export interface paths {
         head?: never;
         /** Edita nome, razão social, contato e endereço (tipo, documento e status são da plataforma) */
         patch: operations["organizacao.atualizar"];
+        trace?: never;
+    };
+    "/organizacao/codigo-conexao/renovar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gera um código de conexão novo (sem corpo): o antigo deixa de valer; pedidos de parceria já enviados não mudam. 5 por minuto por organização */
+        post: operations["organizacao.renovarCodigoConexao"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/organizacao/configuracoes": {
@@ -550,15 +567,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/parcerias/restaurantes-busca": {
+    "/parcerias/codigo/{codigo}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Restaurantes ativos pelo nome (até 20), para pedir parceria */
-        get: operations["parcerias.buscarRestaurantes"];
+        /** A organização do código de conexão (tipo oposto, ativa), para conferir nome, cidade, UF e tipo antes de pedir. 404 codigo_nao_encontrado; 422 frota_propria_exclusiva ou organizacao_inativa; somadas ao POST /parcerias/solicitar, 10 por minuto por usuário, 30 por minuto e 200 por dia por organização */
+        get: operations["parcerias.buscarPorCodigo"];
         put?: never;
         post?: never;
         delete?: never;
@@ -576,7 +593,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** A empresa pede parceria a um restaurante (fica pendente até ele aceitar) */
+        /** Empresa ou restaurante pede parceria pelo código da outra organização (pendente até a contraparte aceitar). 403 sem a permissão do seu lado (empresa: parcerias.solicitar; restaurante: parcerias.decidir); 404 codigo_nao_encontrado; 409 parceria_existente; 422 frota_propria_exclusiva, organizacao_inativa ou politicas_so_da_empresa */
         post: operations["parcerias.solicitar"];
         delete?: never;
         options?: never;
@@ -627,7 +644,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** O restaurante aceita o pedido pendente */
+        /** A contraparte de quem pediu aceita o pedido pendente (quem pediu: 403 lado_nao_permitido) */
         post: operations["parcerias.aceitar"];
         delete?: never;
         options?: never;
@@ -644,7 +661,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** O restaurante recusa o pedido pendente */
+        /** A contraparte de quem pediu recusa o pedido pendente (quem pediu: 403 lado_nao_permitido) */
         post: operations["parcerias.recusar"];
         delete?: never;
         options?: never;
@@ -695,7 +712,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Qualquer lado encerra a parceria (exige motivo) */
+        /** Qualquer lado encerra a parceria (exige motivo); no pedido pendente, cancela */
         post: operations["parcerias.encerrar"];
         delete?: never;
         options?: never;
@@ -3991,6 +4008,8 @@ export interface operations {
                             aprovadaEm: string | null;
                             /** Format: date-time */
                             criadaEm: string;
+                            /** @description Código de 8 dígitos que a outra organização digita para pedir parceria */
+                            codigoConexao: string;
                         };
                     };
                 };
@@ -4097,6 +4116,8 @@ export interface operations {
                             aprovadaEm: string | null;
                             /** Format: date-time */
                             criadaEm: string;
+                            /** @description Código de 8 dígitos que a outra organização digita para pedir parceria */
+                            codigoConexao: string;
                         };
                     };
                 };
@@ -4130,6 +4151,88 @@ export interface operations {
             };
             /** @description Erro interno; o detalhe fica no log com o requestId */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "organizacao.renovarCodigoConexao": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Chave única por ação (8 a 100 caracteres). Repetir com o mesmo corpo devolve a mesma resposta. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            /** @description Código de 8 dígitos que a outra organização digita para pedir parceria */
+                            codigoConexao: string;
+                        };
+                    };
+                };
+            };
+            /** @description Dados inválidos (validacao, json_invalido) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Muitas tentativas (limite_excedido, conta_bloqueada) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6480,8 +6583,11 @@ export interface operations {
                             id: string;
                             /** @enum {string} */
                             status: "pendente" | "ativa" | "recusada" | "suspensa" | "encerrada";
-                            /** @enum {string} */
-                            origem: "empresa" | "administrador";
+                            /**
+                             * @description Quem pediu: empresa ou restaurante (a contraparte decide); administrador e frota_propria nascem ativas
+                             * @enum {string}
+                             */
+                            origem: "empresa" | "restaurante" | "administrador" | "frota_propria";
                             empresa: {
                                 /** Format: uuid */
                                 id: string;
@@ -6561,13 +6667,13 @@ export interface operations {
             };
         };
     };
-    "parcerias.buscarRestaurantes": {
+    "parcerias.buscarPorCodigo": {
         parameters: {
-            query: {
-                q: string;
-            };
+            query?: never;
             header?: never;
-            path?: never;
+            path: {
+                codigo: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -6580,12 +6686,12 @@ export interface operations {
                 content: {
                     "application/json": {
                         dados: {
-                            /** Format: uuid */
-                            id: string;
                             nome: string;
                             cidade: string | null;
                             uf: string | null;
-                        }[];
+                            /** @enum {string} */
+                            tipo: "empresa_motofrete" | "restaurante";
+                        };
                     };
                 };
             };
@@ -6616,8 +6722,44 @@ export interface operations {
                     "application/json": components["schemas"]["Erro"];
                 };
             };
+            /** @description Não encontrado, ou de outra organização */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Regra de negócio recusou (regra_violada e códigos específicos) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Muitas tentativas (limite_excedido, conta_bloqueada) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
             /** @description Erro interno; o detalhe fica no log com o requestId */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6640,8 +6782,9 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    /** Format: uuid */
-                    restauranteId: string;
+                    /** @description Código de conexão da outra organização (8 dígitos) */
+                    codigo: string;
+                    /** @description Só a empresa envia (restaurante: 422 politicas_so_da_empresa); faltando, valem os padrões */
                     politicas?: {
                         tempoEsperaAusenteSeg?: number;
                         /** @enum {string} */
@@ -6672,8 +6815,11 @@ export interface operations {
                             id: string;
                             /** @enum {string} */
                             status: "pendente" | "ativa" | "recusada" | "suspensa" | "encerrada";
-                            /** @enum {string} */
-                            origem: "empresa" | "administrador";
+                            /**
+                             * @description Quem pediu: empresa ou restaurante (a contraparte decide); administrador e frota_propria nascem ativas
+                             * @enum {string}
+                             */
+                            origem: "empresa" | "restaurante" | "administrador" | "frota_propria";
                             empresa: {
                                 /** Format: uuid */
                                 id: string;
@@ -6738,6 +6884,15 @@ export interface operations {
                     "application/json": components["schemas"]["Erro"];
                 };
             };
+            /** @description Não encontrado, ou de outra organização */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
             /** @description Estado alterado por outra requisição */
             409: {
                 headers: {
@@ -6756,8 +6911,26 @@ export interface operations {
                     "application/json": components["schemas"]["Erro"];
                 };
             };
+            /** @description Muitas tentativas (limite_excedido, conta_bloqueada) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
             /** @description Erro interno; o detalhe fica no log com o requestId */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6790,8 +6963,11 @@ export interface operations {
                             id: string;
                             /** @enum {string} */
                             status: "pendente" | "ativa" | "recusada" | "suspensa" | "encerrada";
-                            /** @enum {string} */
-                            origem: "empresa" | "administrador";
+                            /**
+                             * @description Quem pediu: empresa ou restaurante (a contraparte decide); administrador e frota_propria nascem ativas
+                             * @enum {string}
+                             */
+                            origem: "empresa" | "restaurante" | "administrador" | "frota_propria";
                             empresa: {
                                 /** Format: uuid */
                                 id: string;
@@ -6915,8 +7091,11 @@ export interface operations {
                             id: string;
                             /** @enum {string} */
                             status: "pendente" | "ativa" | "recusada" | "suspensa" | "encerrada";
-                            /** @enum {string} */
-                            origem: "empresa" | "administrador";
+                            /**
+                             * @description Quem pediu: empresa ou restaurante (a contraparte decide); administrador e frota_propria nascem ativas
+                             * @enum {string}
+                             */
+                            origem: "empresa" | "restaurante" | "administrador" | "frota_propria";
                             empresa: {
                                 /** Format: uuid */
                                 id: string;
@@ -7042,8 +7221,11 @@ export interface operations {
                             id: string;
                             /** @enum {string} */
                             status: "pendente" | "ativa" | "recusada" | "suspensa" | "encerrada";
-                            /** @enum {string} */
-                            origem: "empresa" | "administrador";
+                            /**
+                             * @description Quem pediu: empresa ou restaurante (a contraparte decide); administrador e frota_propria nascem ativas
+                             * @enum {string}
+                             */
+                            origem: "empresa" | "restaurante" | "administrador" | "frota_propria";
                             empresa: {
                                 /** Format: uuid */
                                 id: string;
@@ -7169,8 +7351,11 @@ export interface operations {
                             id: string;
                             /** @enum {string} */
                             status: "pendente" | "ativa" | "recusada" | "suspensa" | "encerrada";
-                            /** @enum {string} */
-                            origem: "empresa" | "administrador";
+                            /**
+                             * @description Quem pediu: empresa ou restaurante (a contraparte decide); administrador e frota_propria nascem ativas
+                             * @enum {string}
+                             */
+                            origem: "empresa" | "restaurante" | "administrador" | "frota_propria";
                             empresa: {
                                 /** Format: uuid */
                                 id: string;
@@ -7296,8 +7481,11 @@ export interface operations {
                             id: string;
                             /** @enum {string} */
                             status: "pendente" | "ativa" | "recusada" | "suspensa" | "encerrada";
-                            /** @enum {string} */
-                            origem: "empresa" | "administrador";
+                            /**
+                             * @description Quem pediu: empresa ou restaurante (a contraparte decide); administrador e frota_propria nascem ativas
+                             * @enum {string}
+                             */
+                            origem: "empresa" | "restaurante" | "administrador" | "frota_propria";
                             empresa: {
                                 /** Format: uuid */
                                 id: string;
@@ -7423,8 +7611,11 @@ export interface operations {
                             id: string;
                             /** @enum {string} */
                             status: "pendente" | "ativa" | "recusada" | "suspensa" | "encerrada";
-                            /** @enum {string} */
-                            origem: "empresa" | "administrador";
+                            /**
+                             * @description Quem pediu: empresa ou restaurante (a contraparte decide); administrador e frota_propria nascem ativas
+                             * @enum {string}
+                             */
+                            origem: "empresa" | "restaurante" | "administrador" | "frota_propria";
                             empresa: {
                                 /** Format: uuid */
                                 id: string;
@@ -7550,8 +7741,11 @@ export interface operations {
                             id: string;
                             /** @enum {string} */
                             status: "pendente" | "ativa" | "recusada" | "suspensa" | "encerrada";
-                            /** @enum {string} */
-                            origem: "empresa" | "administrador";
+                            /**
+                             * @description Quem pediu: empresa ou restaurante (a contraparte decide); administrador e frota_propria nascem ativas
+                             * @enum {string}
+                             */
+                            origem: "empresa" | "restaurante" | "administrador" | "frota_propria";
                             empresa: {
                                 /** Format: uuid */
                                 id: string;
@@ -7692,8 +7886,11 @@ export interface operations {
                             id: string;
                             /** @enum {string} */
                             status: "pendente" | "ativa" | "recusada" | "suspensa" | "encerrada";
-                            /** @enum {string} */
-                            origem: "empresa" | "administrador";
+                            /**
+                             * @description Quem pediu: empresa ou restaurante (a contraparte decide); administrador e frota_propria nascem ativas
+                             * @enum {string}
+                             */
+                            origem: "empresa" | "restaurante" | "administrador" | "frota_propria";
                             empresa: {
                                 /** Format: uuid */
                                 id: string;
