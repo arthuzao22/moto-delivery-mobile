@@ -10,6 +10,7 @@ import { Text } from '@/components/ui/text';
 import { aparenciaDoEstado, CONFIRMADA_NO_PAINEL } from '@/lib/estados-da-entrega';
 import { progresso } from '@/lib/parada-atual';
 import { useCores } from '@/lib/provedor-de-tema';
+import { seloDoPedido } from '@/lib/pedido-do-provedor';
 import { linhasDoResumo, proximoPasso, type LinhaDoResumo } from '@/lib/resumo-da-rota';
 import { cn } from '@/lib/utils';
 import { AvisarACentral } from './acoes-comuns';
@@ -130,6 +131,7 @@ function LinhaDaParada({
         <View className="flex-row flex-wrap gap-1.5">
           <Badge rotulo={estado.rotulo} variante={estado.variante} icone={estado.icone} />
           {parada.confirmadaNoPainel ? <Badge {...CONFIRMADA_NO_PAINEL} /> : null}
+          {parada.integracao === null ? null : <Badge rotulo={seloDoPedido(parada.integracao)} />}
         </View>
         {passo === null ? null : (
           <Text className="font-semibold text-brand-text">{`Próximo passo: ${passo}`}</Text>

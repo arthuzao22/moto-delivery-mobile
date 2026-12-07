@@ -737,6 +737,397 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/plataforma/integracoes/conexoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Conexões de lojas externas (iFood), das mais recentes para as mais antigas */
+        get: operations["plataforma.integracoes.listar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plataforma/integracoes/conexoes/{id}/pausar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pausa a conexão: os eventos da loja passam a ser ignorados e o polling para */
+        post: operations["plataforma.integracoes.pausar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plataforma/integracoes/conexoes/{id}/reativar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reativa uma conexão pausada (o polling volta se a credencial do restaurante estiver ativa) */
+        post: operations["plataforma.integracoes.reativar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plataforma/integracoes/conexoes/{id}/desconectar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Desconecta a loja de vez (libera a loja para outra conexão; terminal). A última conexão viva de uma credencial descarta a credencial */
+        post: operations["plataforma.integracoes.desconectar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plataforma/integracoes/saude": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Saúde do recebimento: provedores configurados, inbox (pendentes, atraso, falhas) e conexões vivas */
+        get: operations["plataforma.integracoes.saude"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/integracoes/pedidos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pedidos recebidos dos provedores, dos mais recentes para os mais antigos, com a situação, o motivo e a entrega vinculada */
+        get: operations["integracoes.pedidos.listar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/integracoes/pedidos/{id}/reprocessar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Volta um pedido em erro ou sem parceria para a sincronização (já na fila: devolve como está). 422 pedido_nao_reprocessavel, conexao_inativa ou restaurante_inativo (sem entrega); 429 acima de 10 por minuto por usuário */
+        post: operations["integracoes.pedidos.reprocessar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/integracoes/pedidos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pedido recebido com o detalhe (pagamento, troco, bandeira, cupons e quem paga, itens, código de coleta, CPF/CNPJ da nota) e as ações enviadas ao provedor */
+        get: operations["integracoes.pedidos.detalhar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/integracoes/pedidos/{id}/confirmar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirma o pedido no provedor (PLC). Grava a ação e devolve o pedido; o envio é assíncrono (veja `acoes`). 422 pedido_ignorado, pedido_finalizado, pedido_sem_dados (confirmar antes de ler o pedido), conexao_desconectada, acao_ja_solicitada ou status_nao_permite_acao; 429 acima de 60 por minuto por usuário */
+        post: operations["integracoes.pedidos.confirmar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/integracoes/pedidos/{id}/iniciar-preparo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Avisa o provedor que o preparo começou (pedido confirmado). Grava a ação e devolve o pedido; o envio é assíncrono (veja `acoes`). 422 pedido_ignorado, pedido_finalizado, pedido_sem_dados (confirmar antes de ler o pedido), conexao_desconectada, acao_ja_solicitada ou status_nao_permite_acao; 429 acima de 60 por minuto por usuário */
+        post: operations["integracoes.pedidos.iniciarPreparo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/integracoes/pedidos/{id}/pronto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Avisa o provedor que o pedido está pronto (a coleta da entrega também envia sozinha). Grava a ação e devolve o pedido; o envio é assíncrono (veja `acoes`). 422 pedido_ignorado, pedido_finalizado, pedido_sem_dados (confirmar antes de ler o pedido), conexao_desconectada, acao_ja_solicitada ou status_nao_permite_acao; 429 acima de 60 por minuto por usuário */
+        post: operations["integracoes.pedidos.pronto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/integracoes/pedidos/{id}/motivos-cancelamento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Motivos de cancelamento aceitos agora pelo provedor (consulta o provedor e guarda por 45 s; o cancelar usa a mesma lista). 422 conexao_desconectada ou status_nao_permite_acao; 503 provedor_indisponivel; 429 acima de 30 por minuto por restaurante */
+        get: operations["integracoes.pedidos.motivosCancelamento"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/integracoes/pedidos/{id}/cancelar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pede o cancelamento no provedor com um motivo da lista atual (CAN confirma; CARF recusa e a ação vira falhou). Não cancela a entrega no ZGo. Pedido despachado (DSP) ou concluído não cancela pelo ZGo (fica para o Gestor do iFood). 422 pedido_nao_cancelavel, motivo_invalido; 422 pedido_ignorado, pedido_finalizado, pedido_sem_dados (confirmar antes de ler o pedido), conexao_desconectada, acao_ja_solicitada ou status_nao_permite_acao; 503 provedor_indisponivel; 429 acima de 30 por minuto por restaurante */
+        post: operations["integracoes.pedidos.cancelar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/integracoes/disputas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Disputas do cliente (plataforma de negociação), das mais recentes para as mais antigas */
+        get: operations["integracoes.disputas.listar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/integracoes/disputas/{id}/responder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aceita, recusa ou propõe uma alternativa (reembolso, benefício ou tempo extra) dentro do prazo. O envio ao provedor é assíncrono; o desfecho chega pelo provedor. Se o provedor recusar a resposta, a disputa volta a aberta (no prazo) ou vira expirada. O valor da alternativa vai até o teto dela e até o total do pedido. 422 disputa_nao_aberta, disputa_expirada, motivo_invalido, alternativa_invalida, valor_invalido ou tempo_invalido; 429 acima de 60 por minuto por usuário */
+        post: operations["integracoes.disputas.responder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/integracoes/conexoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lojas do restaurante conectadas aos provedores, com a configuração */
+        get: operations["integracoes.conexoes.listar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/integracoes/conexoes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Liga ou desliga a confirmação automática no provedor dos pedidos que viram entrega. 422 conexao_desconectada */
+        patch: operations["integracoes.conexoes.configurar"];
+        trace?: never;
+    };
+    "/integracoes/vinculos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gera o código (userCode, 10 min) que o lojista digita no Portal do Parceiro; cancela o código pendente anterior. 503 provedor_indisponivel; 409 requisicao_em_andamento; 429 acima de 5 a cada 10 min por restaurante */
+        post: operations["integracoes.vinculos.criar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/integracoes/vinculos/{id}/autorizar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Troca o código de autorização do portal pelo acesso à loja e lista as lojas que ele alcança (disponivel, conectada ou indisponivel). Conectar cria a credencial; reconectar renova a mesma credencial e exige que a autorização cubra as lojas conectadas. 422 codigo_invalido (detalhes.tentativasRestantes; a 5ª recusa cancela o vínculo), vinculo_expirado, vinculo_encerrado, lojas_fora_da_autorizacao; 409 credencial_descartada; 503 provedor_indisponivel (a tentativa não conta) */
+        post: operations["integracoes.vinculos.autorizar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/integracoes/credenciais/{id}/reconectar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Novo código para refazer o vínculo da mesma credencial (ativa ou reconectar), mantendo as conexões e o histórico. Corpo vazio ({}). 422 credencial_sem_conexao (sem conexão viva: conecte de novo pelo vínculo); 409 transicao_invalida (descartada); 503 provedor_indisponivel; 429 acima de 5 a cada 10 min por restaurante (o replay da mesma Idempotency-Key não conta) */
+        post: operations["integracoes.credenciais.reconectar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/integracoes/credenciais/{id}/lojas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lojas que a credencial alcança agora no provedor, para conectar outra loja da mesma conta. 422 credencial_inativa; 503 provedor_indisponivel; 429 acima de 30 por minuto por restaurante */
+        get: operations["integracoes.credenciais.lojas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/integracoes/credenciais/{id}/conexoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Conecta as lojas escolhidas (até 20, tudo ou nada), cada uma com a parceria que recebe as entregas. As lojas são conferidas de novo no provedor. 422 credencial_inativa, lojas_fora_da_autorizacao, parceria_invalida; 409 loja_ja_conectada; 503 provedor_indisponivel */
+        post: operations["integracoes.credenciais.conectar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/integracoes/conexoes/{id}/desconectar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Desconecta a loja (terminal). A última conexão viva descarta a credencial: oriente o lojista a revogar o app no Portal do Parceiro. 409 transicao_invalida ou estado_alterado */
+        post: operations["integracoes.conexoes.desconectar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/parcerias/{id}/motoboys": {
         parameters: {
             query?: never;
@@ -2960,7 +3351,7 @@ export interface operations {
                                 /** @description empresa_motofrete ou restaurante */
                                 tipo: string;
                                 papel: string;
-                                permissoes: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
+                                permissoes: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "integracoes.gerenciar" | "integracoes.operar" | "app.motoboy")[];
                             } | null;
                             vinculos: {
                                 /** Format: uuid */
@@ -3221,7 +3612,7 @@ export interface operations {
                                 /** @description empresa_motofrete ou restaurante */
                                 tipo: string;
                                 papel: string;
-                                permissoes: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
+                                permissoes: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "integracoes.gerenciar" | "integracoes.operar" | "app.motoboy")[];
                             } | null;
                             vinculos: {
                                 /** Format: uuid */
@@ -3348,7 +3739,7 @@ export interface operations {
                                 /** @description empresa_motofrete ou restaurante */
                                 tipo: string;
                                 papel: string;
-                                permissoes: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
+                                permissoes: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "integracoes.gerenciar" | "integracoes.operar" | "app.motoboy")[];
                             } | null;
                             vinculos: {
                                 /** Format: uuid */
@@ -3723,8 +4114,8 @@ export interface operations {
                             papel: "admin_empresa" | "operador" | "financeiro" | "admin_restaurante" | "atendente_restaurante" | "motoboy";
                             /** @enum {string} */
                             status: "convidado" | "ativo" | "suspenso";
-                            permissoesExtra: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
-                            permissoesNegadas: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
+                            permissoesExtra: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "integracoes.gerenciar" | "integracoes.operar" | "app.motoboy")[];
+                            permissoesNegadas: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "integracoes.gerenciar" | "integracoes.operar" | "app.motoboy")[];
                             ultimoLoginEm: string | null;
                         }[];
                         meta: {
@@ -3782,9 +4173,9 @@ export interface operations {
                     /** @enum {string} */
                     papel: "admin_empresa" | "operador" | "financeiro" | "admin_restaurante" | "atendente_restaurante" | "motoboy";
                     /** @default [] */
-                    permissoesExtra?: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
+                    permissoesExtra?: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "integracoes.gerenciar" | "integracoes.operar" | "app.motoboy")[];
                     /** @default [] */
-                    permissoesNegadas?: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
+                    permissoesNegadas?: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "integracoes.gerenciar" | "integracoes.operar" | "app.motoboy")[];
                 };
             };
         };
@@ -3808,8 +4199,8 @@ export interface operations {
                             papel: "admin_empresa" | "operador" | "financeiro" | "admin_restaurante" | "atendente_restaurante" | "motoboy";
                             /** @enum {string} */
                             status: "convidado" | "ativo" | "suspenso";
-                            permissoesExtra: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
-                            permissoesNegadas: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
+                            permissoesExtra: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "integracoes.gerenciar" | "integracoes.operar" | "app.motoboy")[];
+                            permissoesNegadas: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "integracoes.gerenciar" | "integracoes.operar" | "app.motoboy")[];
                             ultimoLoginEm: string | null;
                         };
                     };
@@ -3888,8 +4279,8 @@ export interface operations {
                 "application/json": {
                     /** @enum {string} */
                     papel?: "admin_empresa" | "operador" | "financeiro" | "admin_restaurante" | "atendente_restaurante" | "motoboy";
-                    permissoesExtra?: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
-                    permissoesNegadas?: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
+                    permissoesExtra?: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "integracoes.gerenciar" | "integracoes.operar" | "app.motoboy")[];
+                    permissoesNegadas?: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "integracoes.gerenciar" | "integracoes.operar" | "app.motoboy")[];
                     /** @enum {string} */
                     status?: "ativo" | "suspenso";
                 };
@@ -3915,8 +4306,8 @@ export interface operations {
                             papel: "admin_empresa" | "operador" | "financeiro" | "admin_restaurante" | "atendente_restaurante" | "motoboy";
                             /** @enum {string} */
                             status: "convidado" | "ativo" | "suspenso";
-                            permissoesExtra: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
-                            permissoesNegadas: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "app.motoboy")[];
+                            permissoesExtra: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "integracoes.gerenciar" | "integracoes.operar" | "app.motoboy")[];
+                            permissoesNegadas: ("organizacao.gerenciar" | "equipe.gerenciar" | "parcerias.solicitar" | "parcerias.decidir" | "motoboys.gerenciar" | "motoboys.documentos.validar" | "entregas.criar" | "entregas.ver" | "entregas.cancelar" | "entregas.decidir_ausente" | "entregas.confirmar_devolucao" | "entregas.confirmar_entrega" | "entregas.atribuir_motoboy" | "rotas.gerenciar" | "ocorrencias.gerenciar" | "condicoes.gerenciar" | "caixa.conferir" | "caixa.confirmar_recebimento" | "planos.gerenciar" | "lancamentos.ajustar" | "fechamentos.gerenciar" | "fechamentos.pagar" | "faturas.gerenciar" | "faturas.ver" | "relatorios.ver" | "integracoes.gerenciar" | "integracoes.operar" | "app.motoboy")[];
                             ultimoLoginEm: string | null;
                         };
                     };
@@ -8001,6 +8392,3338 @@ export interface operations {
             };
         };
     };
+    "plataforma.integracoes.listar": {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limite?: number;
+                organizacaoId?: string;
+                provedor?: "ifood";
+                status?: "ativa" | "pausada" | "desconectada";
+                lojaExternaId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            /** Format: uuid */
+                            id: string;
+                            /**
+                             * Format: uuid
+                             * @description Restaurante dono da loja
+                             */
+                            organizacaoId: string;
+                            organizacaoNome: string;
+                            /** @enum {string} */
+                            provedor: "ifood";
+                            /** @description Id da loja no provedor (no iFood, o merchantId) */
+                            lojaExternaId: string;
+                            /** @description Nome da loja no provedor (null se não foi conferida) */
+                            lojaExternaNome: string | null;
+                            /** @description Parceria de destino das entregas (F2) */
+                            parceriaId: string | null;
+                            /** @enum {string} */
+                            status: "ativa" | "pausada" | "desconectada";
+                            /** @description Último evento da loja triado */
+                            ultimoEventoEm: string | null;
+                            /** @description Último polling bem-sucedido da loja */
+                            ultimoPollingEm: string | null;
+                            desconectadaEm: string | null;
+                            /** Format: date-time */
+                            criadaEm: string;
+                            /** @description Autorização do restaurante no provedor (sem tokens) */
+                            credencial: {
+                                /** Format: uuid */
+                                id: string;
+                                /**
+                                 * @description ativa; reconectar (o lojista precisa refazer o vínculo); descartada
+                                 * @enum {string}
+                                 */
+                                status: "ativa" | "reconectar" | "descartada";
+                                /** @description Só em reconectar: recusada (revogada) ou vencida */
+                                motivo: ("recusada" | "vencida") | null;
+                                /** @description Até quando o ZGo renova o acesso sem o lojista */
+                                refreshExpiraEm: string | null;
+                                /** Format: date-time */
+                                renovadaEm: string;
+                            } | null;
+                            acoesPermitidas: ("pausar" | "reativar" | "desconectar")[];
+                        }[];
+                        meta: {
+                            /** @description Repasse em ?cursor= para a próxima página */
+                            proximoCursor: string | null;
+                        };
+                    };
+                };
+            };
+            /** @description Dados inválidos (validacao, json_invalido) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "plataforma.integracoes.pausar": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Chave única por ação (8 a 100 caracteres). Repetir com o mesmo corpo devolve a mesma resposta. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    motivo?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            /** Format: uuid */
+                            id: string;
+                            /**
+                             * Format: uuid
+                             * @description Restaurante dono da loja
+                             */
+                            organizacaoId: string;
+                            organizacaoNome: string;
+                            /** @enum {string} */
+                            provedor: "ifood";
+                            /** @description Id da loja no provedor (no iFood, o merchantId) */
+                            lojaExternaId: string;
+                            /** @description Nome da loja no provedor (null se não foi conferida) */
+                            lojaExternaNome: string | null;
+                            /** @description Parceria de destino das entregas (F2) */
+                            parceriaId: string | null;
+                            /** @enum {string} */
+                            status: "ativa" | "pausada" | "desconectada";
+                            /** @description Último evento da loja triado */
+                            ultimoEventoEm: string | null;
+                            /** @description Último polling bem-sucedido da loja */
+                            ultimoPollingEm: string | null;
+                            desconectadaEm: string | null;
+                            /** Format: date-time */
+                            criadaEm: string;
+                            /** @description Autorização do restaurante no provedor (sem tokens) */
+                            credencial: {
+                                /** Format: uuid */
+                                id: string;
+                                /**
+                                 * @description ativa; reconectar (o lojista precisa refazer o vínculo); descartada
+                                 * @enum {string}
+                                 */
+                                status: "ativa" | "reconectar" | "descartada";
+                                /** @description Só em reconectar: recusada (revogada) ou vencida */
+                                motivo: ("recusada" | "vencida") | null;
+                                /** @description Até quando o ZGo renova o acesso sem o lojista */
+                                refreshExpiraEm: string | null;
+                                /** Format: date-time */
+                                renovadaEm: string;
+                            } | null;
+                            acoesPermitidas: ("pausar" | "reativar" | "desconectar")[];
+                        };
+                    };
+                };
+            };
+            /** @description Dados inválidos (validacao, json_invalido) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Não encontrado, ou de outra organização */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Estado alterado por outra requisição */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "plataforma.integracoes.reativar": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Chave única por ação (8 a 100 caracteres). Repetir com o mesmo corpo devolve a mesma resposta. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    motivo?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            /** Format: uuid */
+                            id: string;
+                            /**
+                             * Format: uuid
+                             * @description Restaurante dono da loja
+                             */
+                            organizacaoId: string;
+                            organizacaoNome: string;
+                            /** @enum {string} */
+                            provedor: "ifood";
+                            /** @description Id da loja no provedor (no iFood, o merchantId) */
+                            lojaExternaId: string;
+                            /** @description Nome da loja no provedor (null se não foi conferida) */
+                            lojaExternaNome: string | null;
+                            /** @description Parceria de destino das entregas (F2) */
+                            parceriaId: string | null;
+                            /** @enum {string} */
+                            status: "ativa" | "pausada" | "desconectada";
+                            /** @description Último evento da loja triado */
+                            ultimoEventoEm: string | null;
+                            /** @description Último polling bem-sucedido da loja */
+                            ultimoPollingEm: string | null;
+                            desconectadaEm: string | null;
+                            /** Format: date-time */
+                            criadaEm: string;
+                            /** @description Autorização do restaurante no provedor (sem tokens) */
+                            credencial: {
+                                /** Format: uuid */
+                                id: string;
+                                /**
+                                 * @description ativa; reconectar (o lojista precisa refazer o vínculo); descartada
+                                 * @enum {string}
+                                 */
+                                status: "ativa" | "reconectar" | "descartada";
+                                /** @description Só em reconectar: recusada (revogada) ou vencida */
+                                motivo: ("recusada" | "vencida") | null;
+                                /** @description Até quando o ZGo renova o acesso sem o lojista */
+                                refreshExpiraEm: string | null;
+                                /** Format: date-time */
+                                renovadaEm: string;
+                            } | null;
+                            acoesPermitidas: ("pausar" | "reativar" | "desconectar")[];
+                        };
+                    };
+                };
+            };
+            /** @description Dados inválidos (validacao, json_invalido) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Não encontrado, ou de outra organização */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Estado alterado por outra requisição */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "plataforma.integracoes.desconectar": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Chave única por ação (8 a 100 caracteres). Repetir com o mesmo corpo devolve a mesma resposta. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    motivo?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            /** Format: uuid */
+                            id: string;
+                            /**
+                             * Format: uuid
+                             * @description Restaurante dono da loja
+                             */
+                            organizacaoId: string;
+                            organizacaoNome: string;
+                            /** @enum {string} */
+                            provedor: "ifood";
+                            /** @description Id da loja no provedor (no iFood, o merchantId) */
+                            lojaExternaId: string;
+                            /** @description Nome da loja no provedor (null se não foi conferida) */
+                            lojaExternaNome: string | null;
+                            /** @description Parceria de destino das entregas (F2) */
+                            parceriaId: string | null;
+                            /** @enum {string} */
+                            status: "ativa" | "pausada" | "desconectada";
+                            /** @description Último evento da loja triado */
+                            ultimoEventoEm: string | null;
+                            /** @description Último polling bem-sucedido da loja */
+                            ultimoPollingEm: string | null;
+                            desconectadaEm: string | null;
+                            /** Format: date-time */
+                            criadaEm: string;
+                            /** @description Autorização do restaurante no provedor (sem tokens) */
+                            credencial: {
+                                /** Format: uuid */
+                                id: string;
+                                /**
+                                 * @description ativa; reconectar (o lojista precisa refazer o vínculo); descartada
+                                 * @enum {string}
+                                 */
+                                status: "ativa" | "reconectar" | "descartada";
+                                /** @description Só em reconectar: recusada (revogada) ou vencida */
+                                motivo: ("recusada" | "vencida") | null;
+                                /** @description Até quando o ZGo renova o acesso sem o lojista */
+                                refreshExpiraEm: string | null;
+                                /** Format: date-time */
+                                renovadaEm: string;
+                            } | null;
+                            acoesPermitidas: ("pausar" | "reativar" | "desconectar")[];
+                        };
+                    };
+                };
+            };
+            /** @description Dados inválidos (validacao, json_invalido) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Não encontrado, ou de outra organização */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Estado alterado por outra requisição */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "plataforma.integracoes.saude": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            provedores: {
+                                nome: string;
+                                /** @description Credenciais configuradas (sem elas o webhook responde 404) */
+                                disponivel: boolean;
+                            }[];
+                            inbox: {
+                                /** @description Eventos recebidos ainda não triados */
+                                pendentes: number;
+                                /** @description Idade do pendente mais antigo (0 se em dia) */
+                                atrasoSegundos: number;
+                                /** @description Eventos que desistiram na triagem */
+                                falhas: number;
+                            };
+                            /** @description Conexões ativas e pausadas */
+                            conexoes: {
+                                /** Format: uuid */
+                                id: string;
+                                /**
+                                 * Format: uuid
+                                 * @description Restaurante dono da loja
+                                 */
+                                organizacaoId: string;
+                                organizacaoNome: string;
+                                /** @enum {string} */
+                                provedor: "ifood";
+                                /** @description Id da loja no provedor (no iFood, o merchantId) */
+                                lojaExternaId: string;
+                                /** @description Nome da loja no provedor (null se não foi conferida) */
+                                lojaExternaNome: string | null;
+                                /** @description Parceria de destino das entregas (F2) */
+                                parceriaId: string | null;
+                                /** @enum {string} */
+                                status: "ativa" | "pausada" | "desconectada";
+                                /** @description Último evento da loja triado */
+                                ultimoEventoEm: string | null;
+                                /** @description Último polling bem-sucedido da loja */
+                                ultimoPollingEm: string | null;
+                                desconectadaEm: string | null;
+                                /** Format: date-time */
+                                criadaEm: string;
+                                /** @description Autorização do restaurante no provedor (sem tokens) */
+                                credencial: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /**
+                                     * @description ativa; reconectar (o lojista precisa refazer o vínculo); descartada
+                                     * @enum {string}
+                                     */
+                                    status: "ativa" | "reconectar" | "descartada";
+                                    /** @description Só em reconectar: recusada (revogada) ou vencida */
+                                    motivo: ("recusada" | "vencida") | null;
+                                    /** @description Até quando o ZGo renova o acesso sem o lojista */
+                                    refreshExpiraEm: string | null;
+                                    /** Format: date-time */
+                                    renovadaEm: string;
+                                } | null;
+                                acoesPermitidas: ("pausar" | "reativar" | "desconectar")[];
+                            }[];
+                            /** @description Rotação da chave da cifra dos tokens (só contagens) */
+                            chave: {
+                                /** @description INTEGRACOES_CHAVE_CIFRA configurada */
+                                configurada: boolean;
+                                /** @description INTEGRACOES_CHAVE_CIFRA_ANTERIOR configurada (a recifragem só anda com ela) */
+                                chaveAnteriorConfigurada: boolean;
+                                /** @description Segredos das credenciais e verificadores pendentes cifrados por outra chave; > 0 sem a anterior não decifra */
+                                textosForaDaChaveAtual: number;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "integracoes.pedidos.listar": {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limite?: number;
+                situacao?: "aguardando_dados" | "vinculado" | "ignorado" | "sem_parceria" | "erro" | "finalizado";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            provedor: "ifood";
+                            /** @description Número do pedido que o cliente vê (displayId do iFood) */
+                            codigoPedido: string;
+                            /** @description Id do pedido no provedor */
+                            pedidoExternoId: string;
+                            /** @description Modalidade crua do provedor (DELIVERY, TAKEOUT, DINE_IN...) */
+                            modalidade: string | null;
+                            /**
+                             * @description aguardando_dados: ainda sem entrega; vinculado: virou entrega; ignorado: não é entrega da loja (motivo); sem_parceria: sem empresa ativa (reprocessar); erro: falhou (motivo; reprocessar); finalizado: terminou
+                             * @enum {string}
+                             */
+                            situacao: "aguardando_dados" | "vinculado" | "ignorado" | "sem_parceria" | "erro" | "finalizado";
+                            /** @description Por que foi ignorado, ficou sem parceria ou deu erro */
+                            motivo: string | null;
+                            /** @description Último status aplicado, código do provedor */
+                            statusExterno: ("PLC" | "CFM" | "PRS" | "RTP" | "DSP" | "CON" | "CAN") | null;
+                            /** @description Entrega criada a partir do pedido */
+                            entrega: {
+                                /** Format: uuid */
+                                id: string;
+                                codigo: string;
+                                /** @enum {string} */
+                                status: "agendada" | "pendente_empresa" | "aguardando_rota" | "em_rota_planejada" | "atribuida" | "no_local_coleta" | "coletada" | "a_caminho" | "no_local_entrega" | "cliente_ausente" | "aguardando_decisao" | "retornando" | "entregue" | "devolvida" | "cancelada" | "extraviada";
+                            } | null;
+                            /** @description Há evento do pedido à espera de aplicação */
+                            sincronizando: boolean;
+                            /** @description Falhas seguidas na sincronização (zera quando aplica) */
+                            tentativas: number;
+                            /** @description Recado técnico da última tentativa (ex.: alteracao_recusada_apos_coleta); sem dado pessoal */
+                            ultimoErro: string | null;
+                            /** @description Quando o pedido foi confirmado no provedor */
+                            confirmadoEm: string | null;
+                            /** @description Quando o pedido foi cancelado no provedor */
+                            canceladoEm: string | null;
+                            finalizadoEm: string | null;
+                            ultimoEventoEm: string | null;
+                            /** Format: date-time */
+                            criadoEm: string;
+                            /** @description Disputas do cliente ainda à espera de resposta */
+                            disputasAbertas: number;
+                            acoesPermitidas: ("reprocessar" | "confirmar" | "iniciarPreparo" | "pronto" | "cancelar" | "responderDisputa")[];
+                        }[];
+                        meta: {
+                            /** @description Repasse em ?cursor= para a próxima página */
+                            proximoCursor: string | null;
+                        };
+                    };
+                };
+            };
+            /** @description Dados inválidos (validacao, json_invalido) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "integracoes.pedidos.reprocessar": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Chave única por ação (8 a 100 caracteres). Repetir com o mesmo corpo devolve a mesma resposta. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            provedor: "ifood";
+                            /** @description Número do pedido que o cliente vê (displayId do iFood) */
+                            codigoPedido: string;
+                            /** @description Id do pedido no provedor */
+                            pedidoExternoId: string;
+                            /** @description Modalidade crua do provedor (DELIVERY, TAKEOUT, DINE_IN...) */
+                            modalidade: string | null;
+                            /**
+                             * @description aguardando_dados: ainda sem entrega; vinculado: virou entrega; ignorado: não é entrega da loja (motivo); sem_parceria: sem empresa ativa (reprocessar); erro: falhou (motivo; reprocessar); finalizado: terminou
+                             * @enum {string}
+                             */
+                            situacao: "aguardando_dados" | "vinculado" | "ignorado" | "sem_parceria" | "erro" | "finalizado";
+                            /** @description Por que foi ignorado, ficou sem parceria ou deu erro */
+                            motivo: string | null;
+                            /** @description Último status aplicado, código do provedor */
+                            statusExterno: ("PLC" | "CFM" | "PRS" | "RTP" | "DSP" | "CON" | "CAN") | null;
+                            /** @description Entrega criada a partir do pedido */
+                            entrega: {
+                                /** Format: uuid */
+                                id: string;
+                                codigo: string;
+                                /** @enum {string} */
+                                status: "agendada" | "pendente_empresa" | "aguardando_rota" | "em_rota_planejada" | "atribuida" | "no_local_coleta" | "coletada" | "a_caminho" | "no_local_entrega" | "cliente_ausente" | "aguardando_decisao" | "retornando" | "entregue" | "devolvida" | "cancelada" | "extraviada";
+                            } | null;
+                            /** @description Há evento do pedido à espera de aplicação */
+                            sincronizando: boolean;
+                            /** @description Falhas seguidas na sincronização (zera quando aplica) */
+                            tentativas: number;
+                            /** @description Recado técnico da última tentativa (ex.: alteracao_recusada_apos_coleta); sem dado pessoal */
+                            ultimoErro: string | null;
+                            /** @description Quando o pedido foi confirmado no provedor */
+                            confirmadoEm: string | null;
+                            /** @description Quando o pedido foi cancelado no provedor */
+                            canceladoEm: string | null;
+                            finalizadoEm: string | null;
+                            ultimoEventoEm: string | null;
+                            /** Format: date-time */
+                            criadoEm: string;
+                            /** @description Disputas do cliente ainda à espera de resposta */
+                            disputasAbertas: number;
+                            acoesPermitidas: ("reprocessar" | "confirmar" | "iniciarPreparo" | "pronto" | "cancelar" | "responderDisputa")[];
+                        };
+                    };
+                };
+            };
+            /** @description Dados inválidos (validacao, json_invalido) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Não encontrado, ou de outra organização */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Regra de negócio recusou (regra_violada e códigos específicos) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Muitas tentativas (limite_excedido, conta_bloqueada) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "integracoes.pedidos.detalhar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            provedor: "ifood";
+                            /** @description Número do pedido que o cliente vê (displayId do iFood) */
+                            codigoPedido: string;
+                            /** @description Id do pedido no provedor */
+                            pedidoExternoId: string;
+                            /** @description Modalidade crua do provedor (DELIVERY, TAKEOUT, DINE_IN...) */
+                            modalidade: string | null;
+                            /**
+                             * @description aguardando_dados: ainda sem entrega; vinculado: virou entrega; ignorado: não é entrega da loja (motivo); sem_parceria: sem empresa ativa (reprocessar); erro: falhou (motivo; reprocessar); finalizado: terminou
+                             * @enum {string}
+                             */
+                            situacao: "aguardando_dados" | "vinculado" | "ignorado" | "sem_parceria" | "erro" | "finalizado";
+                            /** @description Por que foi ignorado, ficou sem parceria ou deu erro */
+                            motivo: string | null;
+                            /** @description Último status aplicado, código do provedor */
+                            statusExterno: ("PLC" | "CFM" | "PRS" | "RTP" | "DSP" | "CON" | "CAN") | null;
+                            /** @description Entrega criada a partir do pedido */
+                            entrega: {
+                                /** Format: uuid */
+                                id: string;
+                                codigo: string;
+                                /** @enum {string} */
+                                status: "agendada" | "pendente_empresa" | "aguardando_rota" | "em_rota_planejada" | "atribuida" | "no_local_coleta" | "coletada" | "a_caminho" | "no_local_entrega" | "cliente_ausente" | "aguardando_decisao" | "retornando" | "entregue" | "devolvida" | "cancelada" | "extraviada";
+                            } | null;
+                            /** @description Há evento do pedido à espera de aplicação */
+                            sincronizando: boolean;
+                            /** @description Falhas seguidas na sincronização (zera quando aplica) */
+                            tentativas: number;
+                            /** @description Recado técnico da última tentativa (ex.: alteracao_recusada_apos_coleta); sem dado pessoal */
+                            ultimoErro: string | null;
+                            /** @description Quando o pedido foi confirmado no provedor */
+                            confirmadoEm: string | null;
+                            /** @description Quando o pedido foi cancelado no provedor */
+                            canceladoEm: string | null;
+                            finalizadoEm: string | null;
+                            ultimoEventoEm: string | null;
+                            /** Format: date-time */
+                            criadoEm: string;
+                            /** @description Disputas do cliente ainda à espera de resposta */
+                            disputasAbertas: number;
+                            acoesPermitidas: ("reprocessar" | "confirmar" | "iniciarPreparo" | "pronto" | "cancelar" | "responderDisputa")[];
+                            /** @description Pagamento, cupons, itens e CPF/CNPJ (só para o restaurante); null depois da retenção */
+                            detalhe: {
+                                cliente: {
+                                    nome: string | null;
+                                    telefone: string | null;
+                                    /** @description Localizador do telefone do provedor */
+                                    localizador: string | null;
+                                    /** @description CPF ou CNPJ para a nota fiscal (só dígitos), quando o cliente informou */
+                                    documento: string | null;
+                                };
+                                endereco: {
+                                    logradouro: string | null;
+                                    numero: string | null;
+                                    complemento: string | null;
+                                    bairro: string | null;
+                                    cidade: string | null;
+                                    uf: string | null;
+                                    cep: string | null;
+                                    referencia: string | null;
+                                } | null;
+                                itens: {
+                                    nome: string;
+                                    quantidade: number | null;
+                                    observacoes: string | null;
+                                }[];
+                                /** @description Instruções de entrega */
+                                observacoes: string | null;
+                                /** @description Código que o entregador informa na coleta (pickupCode) */
+                                codigoDeColeta: string | null;
+                                agendadoPara: string | null;
+                                total: string | null;
+                                /** @description O que falta receber na entrega */
+                                pendente: string | null;
+                                pagamentos: {
+                                    metodo: string;
+                                    prepago: boolean;
+                                    /** @description Valor em reais, string decimal */
+                                    valor: string;
+                                    /** @description Bandeira do cartão (VISA, MASTERCARD...) */
+                                    bandeira: string | null;
+                                    /** @description Dinheiro: com quanto o cliente vai pagar */
+                                    trocoPara: string | null;
+                                    /** @description Dinheiro: quanto levar de troco */
+                                    troco: string | null;
+                                }[];
+                                beneficios: {
+                                    /** @description Valor em reais, string decimal */
+                                    valor: string;
+                                    /** @description Onde o desconto se aplica (CART, DELIVERY_FEE...) */
+                                    alvo: string | null;
+                                    /** @description Quem paga cada parte (IFOOD, MERCHANT...) */
+                                    patrocinadores: {
+                                        nome: string;
+                                        /** @description Valor em reais, string decimal */
+                                        valor: string;
+                                    }[];
+                                }[];
+                            } | null;
+                            /** @description Ações enviadas (ou a enviar) ao provedor, na ordem */
+                            acoes: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                tipo: "confirmar" | "iniciar_preparo" | "pronto" | "despachar" | "cancelar" | "responder_disputa";
+                                /**
+                                 * @description pendente/enviando: na fila; enviada: o provedor aceitou (202), à espera do evento; confirmada: o evento chegou; falhou: o provedor recusou ou esgotaram as tentativas; descartada: não fazia mais sentido (motivo)
+                                 * @enum {string}
+                                 */
+                                status: "pendente" | "enviando" | "enviada" | "confirmada" | "falhou" | "descartada";
+                                /** @description Descartada: por quê (ex.: pedido_cancelado) */
+                                motivo: string | null;
+                                /** @description Status HTTP e código do provedor da última falha */
+                                ultimoErro: string | null;
+                                tentativas: number;
+                                /** @description Criada pelo sistema (coleta, confirmação automática) */
+                                automatica: boolean;
+                                /** Format: date-time */
+                                criadaEm: string;
+                                enviadaEm: string | null;
+                                confirmadaEm: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+            /** @description Dados inválidos (validacao, json_invalido) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Não encontrado, ou de outra organização */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "integracoes.pedidos.confirmar": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Chave única por ação (8 a 100 caracteres). Repetir com o mesmo corpo devolve a mesma resposta. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            provedor: "ifood";
+                            /** @description Número do pedido que o cliente vê (displayId do iFood) */
+                            codigoPedido: string;
+                            /** @description Id do pedido no provedor */
+                            pedidoExternoId: string;
+                            /** @description Modalidade crua do provedor (DELIVERY, TAKEOUT, DINE_IN...) */
+                            modalidade: string | null;
+                            /**
+                             * @description aguardando_dados: ainda sem entrega; vinculado: virou entrega; ignorado: não é entrega da loja (motivo); sem_parceria: sem empresa ativa (reprocessar); erro: falhou (motivo; reprocessar); finalizado: terminou
+                             * @enum {string}
+                             */
+                            situacao: "aguardando_dados" | "vinculado" | "ignorado" | "sem_parceria" | "erro" | "finalizado";
+                            /** @description Por que foi ignorado, ficou sem parceria ou deu erro */
+                            motivo: string | null;
+                            /** @description Último status aplicado, código do provedor */
+                            statusExterno: ("PLC" | "CFM" | "PRS" | "RTP" | "DSP" | "CON" | "CAN") | null;
+                            /** @description Entrega criada a partir do pedido */
+                            entrega: {
+                                /** Format: uuid */
+                                id: string;
+                                codigo: string;
+                                /** @enum {string} */
+                                status: "agendada" | "pendente_empresa" | "aguardando_rota" | "em_rota_planejada" | "atribuida" | "no_local_coleta" | "coletada" | "a_caminho" | "no_local_entrega" | "cliente_ausente" | "aguardando_decisao" | "retornando" | "entregue" | "devolvida" | "cancelada" | "extraviada";
+                            } | null;
+                            /** @description Há evento do pedido à espera de aplicação */
+                            sincronizando: boolean;
+                            /** @description Falhas seguidas na sincronização (zera quando aplica) */
+                            tentativas: number;
+                            /** @description Recado técnico da última tentativa (ex.: alteracao_recusada_apos_coleta); sem dado pessoal */
+                            ultimoErro: string | null;
+                            /** @description Quando o pedido foi confirmado no provedor */
+                            confirmadoEm: string | null;
+                            /** @description Quando o pedido foi cancelado no provedor */
+                            canceladoEm: string | null;
+                            finalizadoEm: string | null;
+                            ultimoEventoEm: string | null;
+                            /** Format: date-time */
+                            criadoEm: string;
+                            /** @description Disputas do cliente ainda à espera de resposta */
+                            disputasAbertas: number;
+                            acoesPermitidas: ("reprocessar" | "confirmar" | "iniciarPreparo" | "pronto" | "cancelar" | "responderDisputa")[];
+                            /** @description Pagamento, cupons, itens e CPF/CNPJ (só para o restaurante); null depois da retenção */
+                            detalhe: {
+                                cliente: {
+                                    nome: string | null;
+                                    telefone: string | null;
+                                    /** @description Localizador do telefone do provedor */
+                                    localizador: string | null;
+                                    /** @description CPF ou CNPJ para a nota fiscal (só dígitos), quando o cliente informou */
+                                    documento: string | null;
+                                };
+                                endereco: {
+                                    logradouro: string | null;
+                                    numero: string | null;
+                                    complemento: string | null;
+                                    bairro: string | null;
+                                    cidade: string | null;
+                                    uf: string | null;
+                                    cep: string | null;
+                                    referencia: string | null;
+                                } | null;
+                                itens: {
+                                    nome: string;
+                                    quantidade: number | null;
+                                    observacoes: string | null;
+                                }[];
+                                /** @description Instruções de entrega */
+                                observacoes: string | null;
+                                /** @description Código que o entregador informa na coleta (pickupCode) */
+                                codigoDeColeta: string | null;
+                                agendadoPara: string | null;
+                                total: string | null;
+                                /** @description O que falta receber na entrega */
+                                pendente: string | null;
+                                pagamentos: {
+                                    metodo: string;
+                                    prepago: boolean;
+                                    /** @description Valor em reais, string decimal */
+                                    valor: string;
+                                    /** @description Bandeira do cartão (VISA, MASTERCARD...) */
+                                    bandeira: string | null;
+                                    /** @description Dinheiro: com quanto o cliente vai pagar */
+                                    trocoPara: string | null;
+                                    /** @description Dinheiro: quanto levar de troco */
+                                    troco: string | null;
+                                }[];
+                                beneficios: {
+                                    /** @description Valor em reais, string decimal */
+                                    valor: string;
+                                    /** @description Onde o desconto se aplica (CART, DELIVERY_FEE...) */
+                                    alvo: string | null;
+                                    /** @description Quem paga cada parte (IFOOD, MERCHANT...) */
+                                    patrocinadores: {
+                                        nome: string;
+                                        /** @description Valor em reais, string decimal */
+                                        valor: string;
+                                    }[];
+                                }[];
+                            } | null;
+                            /** @description Ações enviadas (ou a enviar) ao provedor, na ordem */
+                            acoes: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                tipo: "confirmar" | "iniciar_preparo" | "pronto" | "despachar" | "cancelar" | "responder_disputa";
+                                /**
+                                 * @description pendente/enviando: na fila; enviada: o provedor aceitou (202), à espera do evento; confirmada: o evento chegou; falhou: o provedor recusou ou esgotaram as tentativas; descartada: não fazia mais sentido (motivo)
+                                 * @enum {string}
+                                 */
+                                status: "pendente" | "enviando" | "enviada" | "confirmada" | "falhou" | "descartada";
+                                /** @description Descartada: por quê (ex.: pedido_cancelado) */
+                                motivo: string | null;
+                                /** @description Status HTTP e código do provedor da última falha */
+                                ultimoErro: string | null;
+                                tentativas: number;
+                                /** @description Criada pelo sistema (coleta, confirmação automática) */
+                                automatica: boolean;
+                                /** Format: date-time */
+                                criadaEm: string;
+                                enviadaEm: string | null;
+                                confirmadaEm: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+            /** @description Dados inválidos (validacao, json_invalido) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Não encontrado, ou de outra organização */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Regra de negócio recusou (regra_violada e códigos específicos) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Muitas tentativas (limite_excedido, conta_bloqueada) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "integracoes.pedidos.iniciarPreparo": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Chave única por ação (8 a 100 caracteres). Repetir com o mesmo corpo devolve a mesma resposta. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            provedor: "ifood";
+                            /** @description Número do pedido que o cliente vê (displayId do iFood) */
+                            codigoPedido: string;
+                            /** @description Id do pedido no provedor */
+                            pedidoExternoId: string;
+                            /** @description Modalidade crua do provedor (DELIVERY, TAKEOUT, DINE_IN...) */
+                            modalidade: string | null;
+                            /**
+                             * @description aguardando_dados: ainda sem entrega; vinculado: virou entrega; ignorado: não é entrega da loja (motivo); sem_parceria: sem empresa ativa (reprocessar); erro: falhou (motivo; reprocessar); finalizado: terminou
+                             * @enum {string}
+                             */
+                            situacao: "aguardando_dados" | "vinculado" | "ignorado" | "sem_parceria" | "erro" | "finalizado";
+                            /** @description Por que foi ignorado, ficou sem parceria ou deu erro */
+                            motivo: string | null;
+                            /** @description Último status aplicado, código do provedor */
+                            statusExterno: ("PLC" | "CFM" | "PRS" | "RTP" | "DSP" | "CON" | "CAN") | null;
+                            /** @description Entrega criada a partir do pedido */
+                            entrega: {
+                                /** Format: uuid */
+                                id: string;
+                                codigo: string;
+                                /** @enum {string} */
+                                status: "agendada" | "pendente_empresa" | "aguardando_rota" | "em_rota_planejada" | "atribuida" | "no_local_coleta" | "coletada" | "a_caminho" | "no_local_entrega" | "cliente_ausente" | "aguardando_decisao" | "retornando" | "entregue" | "devolvida" | "cancelada" | "extraviada";
+                            } | null;
+                            /** @description Há evento do pedido à espera de aplicação */
+                            sincronizando: boolean;
+                            /** @description Falhas seguidas na sincronização (zera quando aplica) */
+                            tentativas: number;
+                            /** @description Recado técnico da última tentativa (ex.: alteracao_recusada_apos_coleta); sem dado pessoal */
+                            ultimoErro: string | null;
+                            /** @description Quando o pedido foi confirmado no provedor */
+                            confirmadoEm: string | null;
+                            /** @description Quando o pedido foi cancelado no provedor */
+                            canceladoEm: string | null;
+                            finalizadoEm: string | null;
+                            ultimoEventoEm: string | null;
+                            /** Format: date-time */
+                            criadoEm: string;
+                            /** @description Disputas do cliente ainda à espera de resposta */
+                            disputasAbertas: number;
+                            acoesPermitidas: ("reprocessar" | "confirmar" | "iniciarPreparo" | "pronto" | "cancelar" | "responderDisputa")[];
+                            /** @description Pagamento, cupons, itens e CPF/CNPJ (só para o restaurante); null depois da retenção */
+                            detalhe: {
+                                cliente: {
+                                    nome: string | null;
+                                    telefone: string | null;
+                                    /** @description Localizador do telefone do provedor */
+                                    localizador: string | null;
+                                    /** @description CPF ou CNPJ para a nota fiscal (só dígitos), quando o cliente informou */
+                                    documento: string | null;
+                                };
+                                endereco: {
+                                    logradouro: string | null;
+                                    numero: string | null;
+                                    complemento: string | null;
+                                    bairro: string | null;
+                                    cidade: string | null;
+                                    uf: string | null;
+                                    cep: string | null;
+                                    referencia: string | null;
+                                } | null;
+                                itens: {
+                                    nome: string;
+                                    quantidade: number | null;
+                                    observacoes: string | null;
+                                }[];
+                                /** @description Instruções de entrega */
+                                observacoes: string | null;
+                                /** @description Código que o entregador informa na coleta (pickupCode) */
+                                codigoDeColeta: string | null;
+                                agendadoPara: string | null;
+                                total: string | null;
+                                /** @description O que falta receber na entrega */
+                                pendente: string | null;
+                                pagamentos: {
+                                    metodo: string;
+                                    prepago: boolean;
+                                    /** @description Valor em reais, string decimal */
+                                    valor: string;
+                                    /** @description Bandeira do cartão (VISA, MASTERCARD...) */
+                                    bandeira: string | null;
+                                    /** @description Dinheiro: com quanto o cliente vai pagar */
+                                    trocoPara: string | null;
+                                    /** @description Dinheiro: quanto levar de troco */
+                                    troco: string | null;
+                                }[];
+                                beneficios: {
+                                    /** @description Valor em reais, string decimal */
+                                    valor: string;
+                                    /** @description Onde o desconto se aplica (CART, DELIVERY_FEE...) */
+                                    alvo: string | null;
+                                    /** @description Quem paga cada parte (IFOOD, MERCHANT...) */
+                                    patrocinadores: {
+                                        nome: string;
+                                        /** @description Valor em reais, string decimal */
+                                        valor: string;
+                                    }[];
+                                }[];
+                            } | null;
+                            /** @description Ações enviadas (ou a enviar) ao provedor, na ordem */
+                            acoes: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                tipo: "confirmar" | "iniciar_preparo" | "pronto" | "despachar" | "cancelar" | "responder_disputa";
+                                /**
+                                 * @description pendente/enviando: na fila; enviada: o provedor aceitou (202), à espera do evento; confirmada: o evento chegou; falhou: o provedor recusou ou esgotaram as tentativas; descartada: não fazia mais sentido (motivo)
+                                 * @enum {string}
+                                 */
+                                status: "pendente" | "enviando" | "enviada" | "confirmada" | "falhou" | "descartada";
+                                /** @description Descartada: por quê (ex.: pedido_cancelado) */
+                                motivo: string | null;
+                                /** @description Status HTTP e código do provedor da última falha */
+                                ultimoErro: string | null;
+                                tentativas: number;
+                                /** @description Criada pelo sistema (coleta, confirmação automática) */
+                                automatica: boolean;
+                                /** Format: date-time */
+                                criadaEm: string;
+                                enviadaEm: string | null;
+                                confirmadaEm: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+            /** @description Dados inválidos (validacao, json_invalido) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Não encontrado, ou de outra organização */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Regra de negócio recusou (regra_violada e códigos específicos) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Muitas tentativas (limite_excedido, conta_bloqueada) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "integracoes.pedidos.pronto": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Chave única por ação (8 a 100 caracteres). Repetir com o mesmo corpo devolve a mesma resposta. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            provedor: "ifood";
+                            /** @description Número do pedido que o cliente vê (displayId do iFood) */
+                            codigoPedido: string;
+                            /** @description Id do pedido no provedor */
+                            pedidoExternoId: string;
+                            /** @description Modalidade crua do provedor (DELIVERY, TAKEOUT, DINE_IN...) */
+                            modalidade: string | null;
+                            /**
+                             * @description aguardando_dados: ainda sem entrega; vinculado: virou entrega; ignorado: não é entrega da loja (motivo); sem_parceria: sem empresa ativa (reprocessar); erro: falhou (motivo; reprocessar); finalizado: terminou
+                             * @enum {string}
+                             */
+                            situacao: "aguardando_dados" | "vinculado" | "ignorado" | "sem_parceria" | "erro" | "finalizado";
+                            /** @description Por que foi ignorado, ficou sem parceria ou deu erro */
+                            motivo: string | null;
+                            /** @description Último status aplicado, código do provedor */
+                            statusExterno: ("PLC" | "CFM" | "PRS" | "RTP" | "DSP" | "CON" | "CAN") | null;
+                            /** @description Entrega criada a partir do pedido */
+                            entrega: {
+                                /** Format: uuid */
+                                id: string;
+                                codigo: string;
+                                /** @enum {string} */
+                                status: "agendada" | "pendente_empresa" | "aguardando_rota" | "em_rota_planejada" | "atribuida" | "no_local_coleta" | "coletada" | "a_caminho" | "no_local_entrega" | "cliente_ausente" | "aguardando_decisao" | "retornando" | "entregue" | "devolvida" | "cancelada" | "extraviada";
+                            } | null;
+                            /** @description Há evento do pedido à espera de aplicação */
+                            sincronizando: boolean;
+                            /** @description Falhas seguidas na sincronização (zera quando aplica) */
+                            tentativas: number;
+                            /** @description Recado técnico da última tentativa (ex.: alteracao_recusada_apos_coleta); sem dado pessoal */
+                            ultimoErro: string | null;
+                            /** @description Quando o pedido foi confirmado no provedor */
+                            confirmadoEm: string | null;
+                            /** @description Quando o pedido foi cancelado no provedor */
+                            canceladoEm: string | null;
+                            finalizadoEm: string | null;
+                            ultimoEventoEm: string | null;
+                            /** Format: date-time */
+                            criadoEm: string;
+                            /** @description Disputas do cliente ainda à espera de resposta */
+                            disputasAbertas: number;
+                            acoesPermitidas: ("reprocessar" | "confirmar" | "iniciarPreparo" | "pronto" | "cancelar" | "responderDisputa")[];
+                            /** @description Pagamento, cupons, itens e CPF/CNPJ (só para o restaurante); null depois da retenção */
+                            detalhe: {
+                                cliente: {
+                                    nome: string | null;
+                                    telefone: string | null;
+                                    /** @description Localizador do telefone do provedor */
+                                    localizador: string | null;
+                                    /** @description CPF ou CNPJ para a nota fiscal (só dígitos), quando o cliente informou */
+                                    documento: string | null;
+                                };
+                                endereco: {
+                                    logradouro: string | null;
+                                    numero: string | null;
+                                    complemento: string | null;
+                                    bairro: string | null;
+                                    cidade: string | null;
+                                    uf: string | null;
+                                    cep: string | null;
+                                    referencia: string | null;
+                                } | null;
+                                itens: {
+                                    nome: string;
+                                    quantidade: number | null;
+                                    observacoes: string | null;
+                                }[];
+                                /** @description Instruções de entrega */
+                                observacoes: string | null;
+                                /** @description Código que o entregador informa na coleta (pickupCode) */
+                                codigoDeColeta: string | null;
+                                agendadoPara: string | null;
+                                total: string | null;
+                                /** @description O que falta receber na entrega */
+                                pendente: string | null;
+                                pagamentos: {
+                                    metodo: string;
+                                    prepago: boolean;
+                                    /** @description Valor em reais, string decimal */
+                                    valor: string;
+                                    /** @description Bandeira do cartão (VISA, MASTERCARD...) */
+                                    bandeira: string | null;
+                                    /** @description Dinheiro: com quanto o cliente vai pagar */
+                                    trocoPara: string | null;
+                                    /** @description Dinheiro: quanto levar de troco */
+                                    troco: string | null;
+                                }[];
+                                beneficios: {
+                                    /** @description Valor em reais, string decimal */
+                                    valor: string;
+                                    /** @description Onde o desconto se aplica (CART, DELIVERY_FEE...) */
+                                    alvo: string | null;
+                                    /** @description Quem paga cada parte (IFOOD, MERCHANT...) */
+                                    patrocinadores: {
+                                        nome: string;
+                                        /** @description Valor em reais, string decimal */
+                                        valor: string;
+                                    }[];
+                                }[];
+                            } | null;
+                            /** @description Ações enviadas (ou a enviar) ao provedor, na ordem */
+                            acoes: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                tipo: "confirmar" | "iniciar_preparo" | "pronto" | "despachar" | "cancelar" | "responder_disputa";
+                                /**
+                                 * @description pendente/enviando: na fila; enviada: o provedor aceitou (202), à espera do evento; confirmada: o evento chegou; falhou: o provedor recusou ou esgotaram as tentativas; descartada: não fazia mais sentido (motivo)
+                                 * @enum {string}
+                                 */
+                                status: "pendente" | "enviando" | "enviada" | "confirmada" | "falhou" | "descartada";
+                                /** @description Descartada: por quê (ex.: pedido_cancelado) */
+                                motivo: string | null;
+                                /** @description Status HTTP e código do provedor da última falha */
+                                ultimoErro: string | null;
+                                tentativas: number;
+                                /** @description Criada pelo sistema (coleta, confirmação automática) */
+                                automatica: boolean;
+                                /** Format: date-time */
+                                criadaEm: string;
+                                enviadaEm: string | null;
+                                confirmadaEm: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+            /** @description Dados inválidos (validacao, json_invalido) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Não encontrado, ou de outra organização */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Regra de negócio recusou (regra_violada e códigos específicos) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Muitas tentativas (limite_excedido, conta_bloqueada) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "integracoes.pedidos.motivosCancelamento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            /** @description false: o provedor não aceita cancelar agora */
+                            cancelavel: boolean;
+                            motivos: {
+                                codigo: string;
+                                descricao: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+            /** @description Dados inválidos (validacao, json_invalido) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Não encontrado, ou de outra organização */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Regra de negócio recusou (regra_violada e códigos específicos) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Muitas tentativas (limite_excedido, conta_bloqueada) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "integracoes.pedidos.cancelar": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Chave única por ação (8 a 100 caracteres). Repetir com o mesmo corpo devolve a mesma resposta. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Código de um dos motivos de GET /integracoes/pedidos/{id}/motivos-cancelamento */
+                    motivo: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            provedor: "ifood";
+                            /** @description Número do pedido que o cliente vê (displayId do iFood) */
+                            codigoPedido: string;
+                            /** @description Id do pedido no provedor */
+                            pedidoExternoId: string;
+                            /** @description Modalidade crua do provedor (DELIVERY, TAKEOUT, DINE_IN...) */
+                            modalidade: string | null;
+                            /**
+                             * @description aguardando_dados: ainda sem entrega; vinculado: virou entrega; ignorado: não é entrega da loja (motivo); sem_parceria: sem empresa ativa (reprocessar); erro: falhou (motivo; reprocessar); finalizado: terminou
+                             * @enum {string}
+                             */
+                            situacao: "aguardando_dados" | "vinculado" | "ignorado" | "sem_parceria" | "erro" | "finalizado";
+                            /** @description Por que foi ignorado, ficou sem parceria ou deu erro */
+                            motivo: string | null;
+                            /** @description Último status aplicado, código do provedor */
+                            statusExterno: ("PLC" | "CFM" | "PRS" | "RTP" | "DSP" | "CON" | "CAN") | null;
+                            /** @description Entrega criada a partir do pedido */
+                            entrega: {
+                                /** Format: uuid */
+                                id: string;
+                                codigo: string;
+                                /** @enum {string} */
+                                status: "agendada" | "pendente_empresa" | "aguardando_rota" | "em_rota_planejada" | "atribuida" | "no_local_coleta" | "coletada" | "a_caminho" | "no_local_entrega" | "cliente_ausente" | "aguardando_decisao" | "retornando" | "entregue" | "devolvida" | "cancelada" | "extraviada";
+                            } | null;
+                            /** @description Há evento do pedido à espera de aplicação */
+                            sincronizando: boolean;
+                            /** @description Falhas seguidas na sincronização (zera quando aplica) */
+                            tentativas: number;
+                            /** @description Recado técnico da última tentativa (ex.: alteracao_recusada_apos_coleta); sem dado pessoal */
+                            ultimoErro: string | null;
+                            /** @description Quando o pedido foi confirmado no provedor */
+                            confirmadoEm: string | null;
+                            /** @description Quando o pedido foi cancelado no provedor */
+                            canceladoEm: string | null;
+                            finalizadoEm: string | null;
+                            ultimoEventoEm: string | null;
+                            /** Format: date-time */
+                            criadoEm: string;
+                            /** @description Disputas do cliente ainda à espera de resposta */
+                            disputasAbertas: number;
+                            acoesPermitidas: ("reprocessar" | "confirmar" | "iniciarPreparo" | "pronto" | "cancelar" | "responderDisputa")[];
+                            /** @description Pagamento, cupons, itens e CPF/CNPJ (só para o restaurante); null depois da retenção */
+                            detalhe: {
+                                cliente: {
+                                    nome: string | null;
+                                    telefone: string | null;
+                                    /** @description Localizador do telefone do provedor */
+                                    localizador: string | null;
+                                    /** @description CPF ou CNPJ para a nota fiscal (só dígitos), quando o cliente informou */
+                                    documento: string | null;
+                                };
+                                endereco: {
+                                    logradouro: string | null;
+                                    numero: string | null;
+                                    complemento: string | null;
+                                    bairro: string | null;
+                                    cidade: string | null;
+                                    uf: string | null;
+                                    cep: string | null;
+                                    referencia: string | null;
+                                } | null;
+                                itens: {
+                                    nome: string;
+                                    quantidade: number | null;
+                                    observacoes: string | null;
+                                }[];
+                                /** @description Instruções de entrega */
+                                observacoes: string | null;
+                                /** @description Código que o entregador informa na coleta (pickupCode) */
+                                codigoDeColeta: string | null;
+                                agendadoPara: string | null;
+                                total: string | null;
+                                /** @description O que falta receber na entrega */
+                                pendente: string | null;
+                                pagamentos: {
+                                    metodo: string;
+                                    prepago: boolean;
+                                    /** @description Valor em reais, string decimal */
+                                    valor: string;
+                                    /** @description Bandeira do cartão (VISA, MASTERCARD...) */
+                                    bandeira: string | null;
+                                    /** @description Dinheiro: com quanto o cliente vai pagar */
+                                    trocoPara: string | null;
+                                    /** @description Dinheiro: quanto levar de troco */
+                                    troco: string | null;
+                                }[];
+                                beneficios: {
+                                    /** @description Valor em reais, string decimal */
+                                    valor: string;
+                                    /** @description Onde o desconto se aplica (CART, DELIVERY_FEE...) */
+                                    alvo: string | null;
+                                    /** @description Quem paga cada parte (IFOOD, MERCHANT...) */
+                                    patrocinadores: {
+                                        nome: string;
+                                        /** @description Valor em reais, string decimal */
+                                        valor: string;
+                                    }[];
+                                }[];
+                            } | null;
+                            /** @description Ações enviadas (ou a enviar) ao provedor, na ordem */
+                            acoes: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                tipo: "confirmar" | "iniciar_preparo" | "pronto" | "despachar" | "cancelar" | "responder_disputa";
+                                /**
+                                 * @description pendente/enviando: na fila; enviada: o provedor aceitou (202), à espera do evento; confirmada: o evento chegou; falhou: o provedor recusou ou esgotaram as tentativas; descartada: não fazia mais sentido (motivo)
+                                 * @enum {string}
+                                 */
+                                status: "pendente" | "enviando" | "enviada" | "confirmada" | "falhou" | "descartada";
+                                /** @description Descartada: por quê (ex.: pedido_cancelado) */
+                                motivo: string | null;
+                                /** @description Status HTTP e código do provedor da última falha */
+                                ultimoErro: string | null;
+                                tentativas: number;
+                                /** @description Criada pelo sistema (coleta, confirmação automática) */
+                                automatica: boolean;
+                                /** Format: date-time */
+                                criadaEm: string;
+                                enviadaEm: string | null;
+                                confirmadaEm: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+            /** @description Dados inválidos (validacao, json_invalido) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Não encontrado, ou de outra organização */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Regra de negócio recusou (regra_violada e códigos específicos) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Muitas tentativas (limite_excedido, conta_bloqueada) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "integracoes.disputas.listar": {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limite?: number;
+                pedidoId?: string;
+                situacao?: "abertas" | "todas";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            /** Format: uuid */
+                            id: string;
+                            /**
+                             * Format: uuid
+                             * @description Pedido recebido (GET /integracoes/pedidos/:id)
+                             */
+                            pedidoId: string;
+                            codigoPedido: string;
+                            /** @enum {string} */
+                            provedor: "ifood";
+                            /** @description O que o cliente pede (CANCELLATION, PARTIAL_CANCELLATION, PROPOSED_AMOUNT_REFUND...) */
+                            acao: string;
+                            /** @description Tipo da disputa no provedor */
+                            tipo: string;
+                            /** @description Justificativa do cliente; null depois da retenção */
+                            mensagem: string | null;
+                            /**
+                             * Format: date-time
+                             * @description Prazo para responder
+                             */
+                            expiraEm: string;
+                            /** @description O que o provedor faz se ninguém responder no prazo */
+                            acaoNoPrazo: string | null;
+                            /** @description Contrapropostas respondíveis (reembolso ou benefício sem teto do provedor ficam de fora) */
+                            alternativas: {
+                                id: string;
+                                /** @description REFUND, BENEFIT ou ADDITIONAL_TIME */
+                                tipo: string;
+                                valorMaximo: string | null;
+                                minutosPermitidos: number[];
+                                motivosPermitidos: string[];
+                            }[];
+                            /** @description Motivos que o provedor aceita ao aceitar a disputa */
+                            motivosAceite: string[];
+                            /** @description Motivos aceitos para recusar */
+                            motivosRecusa: string[];
+                            itens: {
+                                id: string | null;
+                                codigoExterno: string | null;
+                                quantidade: number | null;
+                                valor: string | null;
+                                motivo: string | null;
+                            }[];
+                            /** @description Fotos enviadas pelo cliente (vistas no portal do provedor; a URL não sai da API) */
+                            quantidadeDeEvidencias: number;
+                            /** @enum {string} */
+                            status: "aberta" | "respondida" | "resolvida" | "expirada";
+                            resposta: ("aceitar" | "recusar" | "alternativa") | null;
+                            respondidaEm: string | null;
+                            /** @description Desfecho informado pelo provedor */
+                            resultado: ("ACCEPTED" | "REJECTED" | "EXPIRED" | "ALTERNATIVE_REPLIED") | null;
+                            resolvidaEm: string | null;
+                            /** Format: date-time */
+                            criadaEm: string;
+                            acoesPermitidas: "responder"[];
+                        }[];
+                        meta: {
+                            /** @description Repasse em ?cursor= para a próxima página */
+                            proximoCursor: string | null;
+                        };
+                    };
+                };
+            };
+            /** @description Dados inválidos (validacao, json_invalido) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "integracoes.disputas.responder": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Chave única por ação (8 a 100 caracteres). Repetir com o mesmo corpo devolve a mesma resposta. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    resposta: "aceitar" | "recusar" | "alternativa";
+                    /** @description aceitar: um dos `motivosAceite` da disputa; recusar: HIGH_STORE_DEMAND, UNKNOWN_ISSUE, CUSTOMER_SATISFACTION, INVENTORY_CHECK, SYSTEM_ISSUE, WRONG_ORDER, PRODUCT_QUALITY, LATE_DELIVERY, CUSTOMER_REQUEST; alternativa ADDITIONAL_TIME: um dos `motivosPermitidos` */
+                    motivo?: string;
+                    /** @description aceitar: texto livre */
+                    detalhe?: string;
+                    /** @description alternativa: uma das `alternativas` da disputa */
+                    alternativaId?: string;
+                    /** @description alternativa REFUND e BENEFIT: até o `valorMaximo` */
+                    valor?: string;
+                    /** @description alternativa ADDITIONAL_TIME */
+                    minutos?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            /** Format: uuid */
+                            id: string;
+                            /**
+                             * Format: uuid
+                             * @description Pedido recebido (GET /integracoes/pedidos/:id)
+                             */
+                            pedidoId: string;
+                            codigoPedido: string;
+                            /** @enum {string} */
+                            provedor: "ifood";
+                            /** @description O que o cliente pede (CANCELLATION, PARTIAL_CANCELLATION, PROPOSED_AMOUNT_REFUND...) */
+                            acao: string;
+                            /** @description Tipo da disputa no provedor */
+                            tipo: string;
+                            /** @description Justificativa do cliente; null depois da retenção */
+                            mensagem: string | null;
+                            /**
+                             * Format: date-time
+                             * @description Prazo para responder
+                             */
+                            expiraEm: string;
+                            /** @description O que o provedor faz se ninguém responder no prazo */
+                            acaoNoPrazo: string | null;
+                            /** @description Contrapropostas respondíveis (reembolso ou benefício sem teto do provedor ficam de fora) */
+                            alternativas: {
+                                id: string;
+                                /** @description REFUND, BENEFIT ou ADDITIONAL_TIME */
+                                tipo: string;
+                                valorMaximo: string | null;
+                                minutosPermitidos: number[];
+                                motivosPermitidos: string[];
+                            }[];
+                            /** @description Motivos que o provedor aceita ao aceitar a disputa */
+                            motivosAceite: string[];
+                            /** @description Motivos aceitos para recusar */
+                            motivosRecusa: string[];
+                            itens: {
+                                id: string | null;
+                                codigoExterno: string | null;
+                                quantidade: number | null;
+                                valor: string | null;
+                                motivo: string | null;
+                            }[];
+                            /** @description Fotos enviadas pelo cliente (vistas no portal do provedor; a URL não sai da API) */
+                            quantidadeDeEvidencias: number;
+                            /** @enum {string} */
+                            status: "aberta" | "respondida" | "resolvida" | "expirada";
+                            resposta: ("aceitar" | "recusar" | "alternativa") | null;
+                            respondidaEm: string | null;
+                            /** @description Desfecho informado pelo provedor */
+                            resultado: ("ACCEPTED" | "REJECTED" | "EXPIRED" | "ALTERNATIVE_REPLIED") | null;
+                            resolvidaEm: string | null;
+                            /** Format: date-time */
+                            criadaEm: string;
+                            acoesPermitidas: "responder"[];
+                        };
+                    };
+                };
+            };
+            /** @description Dados inválidos (validacao, json_invalido) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Não encontrado, ou de outra organização */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Regra de negócio recusou (regra_violada e códigos específicos) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Muitas tentativas (limite_excedido, conta_bloqueada) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "integracoes.conexoes.listar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            provedor: "ifood";
+                            lojaExternaId: string;
+                            lojaExternaNome: string | null;
+                            /** @description ativa, pausada ou desconectada */
+                            status: string;
+                            /** @description O ZGo confirma sozinho no provedor o pedido que vira entrega */
+                            confirmacaoAutomatica: boolean;
+                            /** @description Parceria que recebe as entregas da loja; null: sem parceria (pedidos ficam sem_parceria) */
+                            parceria: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @description Empresa de motofrete */
+                                empresa: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    nome: string;
+                                };
+                            } | null;
+                            ultimoEventoEm: string | null;
+                            /** @description Última consulta bem-sucedida ao provedor */
+                            ultimoPollingEm: string | null;
+                            /** Format: date-time */
+                            criadaEm: string;
+                            /** @description Autorização no provedor: em reconectar, o painel oferece "Reconectar"; descartada depois da última desconexão */
+                            credencial: {
+                                /** Format: uuid */
+                                id: string;
+                                /**
+                                 * @description ativa; reconectar (o lojista precisa refazer o vínculo); descartada
+                                 * @enum {string}
+                                 */
+                                status: "ativa" | "reconectar" | "descartada";
+                                /** @description Só em reconectar: recusada (revogada) ou vencida */
+                                motivo: ("recusada" | "vencida") | null;
+                                /** @description Até quando o ZGo renova o acesso sem o lojista */
+                                refreshExpiraEm: string | null;
+                                /** Format: date-time */
+                                renovadaEm: string;
+                                /** @description adicionarLoja: credencial ativa; reconectar: ativa ou reconectar, com ao menos uma conexão não desconectada */
+                                acoesPermitidas: ("adicionarLoja" | "reconectar")[];
+                            } | null;
+                            acoesPermitidas: ("configurar" | "desconectar" | "reconectar")[];
+                        }[];
+                    };
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "integracoes.conexoes.configurar": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Chave única por ação (8 a 100 caracteres). Repetir com o mesmo corpo devolve a mesma resposta. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description true: o ZGo confirma no provedor cada pedido que vira entrega (D1). Padrão: false */
+                    confirmacaoAutomatica: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            provedor: "ifood";
+                            lojaExternaId: string;
+                            lojaExternaNome: string | null;
+                            /** @description ativa, pausada ou desconectada */
+                            status: string;
+                            /** @description O ZGo confirma sozinho no provedor o pedido que vira entrega */
+                            confirmacaoAutomatica: boolean;
+                            /** @description Parceria que recebe as entregas da loja; null: sem parceria (pedidos ficam sem_parceria) */
+                            parceria: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @description Empresa de motofrete */
+                                empresa: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    nome: string;
+                                };
+                            } | null;
+                            ultimoEventoEm: string | null;
+                            /** @description Última consulta bem-sucedida ao provedor */
+                            ultimoPollingEm: string | null;
+                            /** Format: date-time */
+                            criadaEm: string;
+                            /** @description Autorização no provedor: em reconectar, o painel oferece "Reconectar"; descartada depois da última desconexão */
+                            credencial: {
+                                /** Format: uuid */
+                                id: string;
+                                /**
+                                 * @description ativa; reconectar (o lojista precisa refazer o vínculo); descartada
+                                 * @enum {string}
+                                 */
+                                status: "ativa" | "reconectar" | "descartada";
+                                /** @description Só em reconectar: recusada (revogada) ou vencida */
+                                motivo: ("recusada" | "vencida") | null;
+                                /** @description Até quando o ZGo renova o acesso sem o lojista */
+                                refreshExpiraEm: string | null;
+                                /** Format: date-time */
+                                renovadaEm: string;
+                                /** @description adicionarLoja: credencial ativa; reconectar: ativa ou reconectar, com ao menos uma conexão não desconectada */
+                                acoesPermitidas: ("adicionarLoja" | "reconectar")[];
+                            } | null;
+                            acoesPermitidas: ("configurar" | "desconectar" | "reconectar")[];
+                        };
+                    };
+                };
+            };
+            /** @description Dados inválidos (validacao, json_invalido) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Não encontrado, ou de outra organização */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Regra de negócio recusou (regra_violada e códigos específicos) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "integracoes.vinculos.criar": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Chave única por ação (8 a 100 caracteres). Repetir com o mesmo corpo devolve a mesma resposta. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Provedor da loja (hoje só o iFood)
+                     * @enum {string}
+                     */
+                    provedor: "ifood";
+                };
+            };
+        };
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @description Código que o lojista digita no Portal do Parceiro */
+                            userCode: string;
+                            /** @description Link do portal com o código já preenchido */
+                            urlVerificacao: string;
+                            /**
+                             * Format: date-time
+                             * @description Até quando o código vale no portal (10 min)
+                             */
+                            expiraEm: string;
+                            /**
+                             * Format: date-time
+                             * @description Até quando o ZGo aceita o código de autorização (expiraEm + 5 min)
+                             */
+                            aceitaAte: string;
+                        };
+                    };
+                };
+            };
+            /** @description Dados inválidos (validacao, json_invalido) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Estado alterado por outra requisição */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Muitas tentativas (limite_excedido, conta_bloqueada) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "integracoes.vinculos.autorizar": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Chave única por ação (8 a 100 caracteres). Repetir com o mesmo corpo devolve a mesma resposta. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Código que o portal do provedor mostrou ao lojista depois de autorizar (vale 5 min) */
+                    codigoDeAutorizacao: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            credencial: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                status: "ativa" | "reconectar" | "descartada";
+                            };
+                            lojas: {
+                                /** @description Id da loja no provedor (no iFood, o merchantId) */
+                                id: string;
+                                nome: string | null;
+                                /**
+                                 * @description disponivel; conectada (neste restaurante); indisponivel (conectada em outro restaurante)
+                                 * @enum {string}
+                                 */
+                                situacao: "disponivel" | "conectada" | "indisponivel";
+                            }[];
+                        };
+                    };
+                };
+            };
+            /** @description Dados inválidos (validacao, json_invalido) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Não encontrado, ou de outra organização */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Estado alterado por outra requisição */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Regra de negócio recusou (regra_violada e códigos específicos) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Muitas tentativas (limite_excedido, conta_bloqueada) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "integracoes.credenciais.reconectar": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Chave única por ação (8 a 100 caracteres). Repetir com o mesmo corpo devolve a mesma resposta. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @description Código que o lojista digita no Portal do Parceiro */
+                            userCode: string;
+                            /** @description Link do portal com o código já preenchido */
+                            urlVerificacao: string;
+                            /**
+                             * Format: date-time
+                             * @description Até quando o código vale no portal (10 min)
+                             */
+                            expiraEm: string;
+                            /**
+                             * Format: date-time
+                             * @description Até quando o ZGo aceita o código de autorização (expiraEm + 5 min)
+                             */
+                            aceitaAte: string;
+                        };
+                    };
+                };
+            };
+            /** @description Dados inválidos (validacao, json_invalido) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Não encontrado, ou de outra organização */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Estado alterado por outra requisição */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Regra de negócio recusou (regra_violada e códigos específicos) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Muitas tentativas (limite_excedido, conta_bloqueada) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "integracoes.credenciais.lojas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            /** @description Id da loja no provedor (no iFood, o merchantId) */
+                            id: string;
+                            nome: string | null;
+                            /**
+                             * @description disponivel; conectada (neste restaurante); indisponivel (conectada em outro restaurante)
+                             * @enum {string}
+                             */
+                            situacao: "disponivel" | "conectada" | "indisponivel";
+                        }[];
+                    };
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Não encontrado, ou de outra organização */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Regra de negócio recusou (regra_violada e códigos específicos) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Muitas tentativas (limite_excedido, conta_bloqueada) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "integracoes.credenciais.conectar": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Chave única por ação (8 a 100 caracteres). Repetir com o mesmo corpo devolve a mesma resposta. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    lojas: {
+                        /** @description Id da loja no provedor, como veio na lista de lojas */
+                        lojaExternaId: string;
+                        /**
+                         * Format: uuid
+                         * @description Parceria (empresa de motofrete) que recebe as entregas da loja; ativa e do restaurante
+                         */
+                        parceriaId?: string;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            provedor: "ifood";
+                            lojaExternaId: string;
+                            lojaExternaNome: string | null;
+                            /** @description ativa, pausada ou desconectada */
+                            status: string;
+                            /** @description O ZGo confirma sozinho no provedor o pedido que vira entrega */
+                            confirmacaoAutomatica: boolean;
+                            /** @description Parceria que recebe as entregas da loja; null: sem parceria (pedidos ficam sem_parceria) */
+                            parceria: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @description Empresa de motofrete */
+                                empresa: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    nome: string;
+                                };
+                            } | null;
+                            ultimoEventoEm: string | null;
+                            /** @description Última consulta bem-sucedida ao provedor */
+                            ultimoPollingEm: string | null;
+                            /** Format: date-time */
+                            criadaEm: string;
+                            /** @description Autorização no provedor: em reconectar, o painel oferece "Reconectar"; descartada depois da última desconexão */
+                            credencial: {
+                                /** Format: uuid */
+                                id: string;
+                                /**
+                                 * @description ativa; reconectar (o lojista precisa refazer o vínculo); descartada
+                                 * @enum {string}
+                                 */
+                                status: "ativa" | "reconectar" | "descartada";
+                                /** @description Só em reconectar: recusada (revogada) ou vencida */
+                                motivo: ("recusada" | "vencida") | null;
+                                /** @description Até quando o ZGo renova o acesso sem o lojista */
+                                refreshExpiraEm: string | null;
+                                /** Format: date-time */
+                                renovadaEm: string;
+                                /** @description adicionarLoja: credencial ativa; reconectar: ativa ou reconectar, com ao menos uma conexão não desconectada */
+                                acoesPermitidas: ("adicionarLoja" | "reconectar")[];
+                            } | null;
+                            acoesPermitidas: ("configurar" | "desconectar" | "reconectar")[];
+                        }[];
+                    };
+                };
+            };
+            /** @description Dados inválidos (validacao, json_invalido) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Não encontrado, ou de outra organização */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Estado alterado por outra requisição */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Regra de negócio recusou (regra_violada e códigos específicos) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Muitas tentativas (limite_excedido, conta_bloqueada) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "integracoes.conexoes.desconectar": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Chave única por ação (8 a 100 caracteres). Repetir com o mesmo corpo devolve a mesma resposta. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Vai para a auditoria */
+                    motivo?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            provedor: "ifood";
+                            lojaExternaId: string;
+                            lojaExternaNome: string | null;
+                            /** @description ativa, pausada ou desconectada */
+                            status: string;
+                            /** @description O ZGo confirma sozinho no provedor o pedido que vira entrega */
+                            confirmacaoAutomatica: boolean;
+                            /** @description Parceria que recebe as entregas da loja; null: sem parceria (pedidos ficam sem_parceria) */
+                            parceria: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @description Empresa de motofrete */
+                                empresa: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    nome: string;
+                                };
+                            } | null;
+                            ultimoEventoEm: string | null;
+                            /** @description Última consulta bem-sucedida ao provedor */
+                            ultimoPollingEm: string | null;
+                            /** Format: date-time */
+                            criadaEm: string;
+                            /** @description Autorização no provedor: em reconectar, o painel oferece "Reconectar"; descartada depois da última desconexão */
+                            credencial: {
+                                /** Format: uuid */
+                                id: string;
+                                /**
+                                 * @description ativa; reconectar (o lojista precisa refazer o vínculo); descartada
+                                 * @enum {string}
+                                 */
+                                status: "ativa" | "reconectar" | "descartada";
+                                /** @description Só em reconectar: recusada (revogada) ou vencida */
+                                motivo: ("recusada" | "vencida") | null;
+                                /** @description Até quando o ZGo renova o acesso sem o lojista */
+                                refreshExpiraEm: string | null;
+                                /** Format: date-time */
+                                renovadaEm: string;
+                                /** @description adicionarLoja: credencial ativa; reconectar: ativa ou reconectar, com ao menos uma conexão não desconectada */
+                                acoesPermitidas: ("adicionarLoja" | "reconectar")[];
+                            } | null;
+                            acoesPermitidas: ("configurar" | "desconectar" | "reconectar")[];
+                        };
+                    };
+                };
+            };
+            /** @description Dados inválidos (validacao, json_invalido) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Não encontrado, ou de outra organização */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Estado alterado por outra requisição */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
     "parcerias.motoboys": {
         parameters: {
             query?: never;
@@ -10189,6 +13912,19 @@ export interface operations {
                             distanciaEstimadaM: number | null;
                             /** @description Entregue pela confirmação no painel (restaurante ou central) */
                             confirmadaNoPainel: boolean;
+                            /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                            integracao: {
+                                /** @description Provedor do pedido (ex.: ifood) */
+                                provedor: string;
+                                /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                codigoPedido: string;
+                                /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                confirmadoEm: string | null;
+                                /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                localizador?: string | null;
+                            } | null;
+                            /** @description Quando o pedido ficou pronto no provedor (RTP) */
+                            prontoEm: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_entrega" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
@@ -10352,6 +14088,19 @@ export interface operations {
                             distanciaEstimadaM: number | null;
                             /** @description Entregue pela confirmação no painel (restaurante ou central) */
                             confirmadaNoPainel: boolean;
+                            /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                            integracao: {
+                                /** @description Provedor do pedido (ex.: ifood) */
+                                provedor: string;
+                                /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                codigoPedido: string;
+                                /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                confirmadoEm: string | null;
+                                /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                localizador?: string | null;
+                            } | null;
+                            /** @description Quando o pedido ficou pronto no provedor (RTP) */
+                            prontoEm: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_entrega" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
@@ -10500,6 +14249,19 @@ export interface operations {
                             distanciaEstimadaM: number | null;
                             /** @description Entregue pela confirmação no painel (restaurante ou central) */
                             confirmadaNoPainel: boolean;
+                            /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                            integracao: {
+                                /** @description Provedor do pedido (ex.: ifood) */
+                                provedor: string;
+                                /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                codigoPedido: string;
+                                /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                confirmadoEm: string | null;
+                                /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                localizador?: string | null;
+                            } | null;
+                            /** @description Quando o pedido ficou pronto no provedor (RTP) */
+                            prontoEm: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_entrega" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
@@ -10639,6 +14401,19 @@ export interface operations {
                             distanciaEstimadaM: number | null;
                             /** @description Entregue pela confirmação no painel (restaurante ou central) */
                             confirmadaNoPainel: boolean;
+                            /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                            integracao: {
+                                /** @description Provedor do pedido (ex.: ifood) */
+                                provedor: string;
+                                /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                codigoPedido: string;
+                                /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                confirmadoEm: string | null;
+                                /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                localizador?: string | null;
+                            } | null;
+                            /** @description Quando o pedido ficou pronto no provedor (RTP) */
+                            prontoEm: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_entrega" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
@@ -10787,6 +14562,19 @@ export interface operations {
                             distanciaEstimadaM: number | null;
                             /** @description Entregue pela confirmação no painel (restaurante ou central) */
                             confirmadaNoPainel: boolean;
+                            /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                            integracao: {
+                                /** @description Provedor do pedido (ex.: ifood) */
+                                provedor: string;
+                                /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                codigoPedido: string;
+                                /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                confirmadoEm: string | null;
+                                /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                localizador?: string | null;
+                            } | null;
+                            /** @description Quando o pedido ficou pronto no provedor (RTP) */
+                            prontoEm: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_entrega" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
@@ -10958,6 +14746,19 @@ export interface operations {
                             distanciaEstimadaM: number | null;
                             /** @description Entregue pela confirmação no painel (restaurante ou central) */
                             confirmadaNoPainel: boolean;
+                            /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                            integracao: {
+                                /** @description Provedor do pedido (ex.: ifood) */
+                                provedor: string;
+                                /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                codigoPedido: string;
+                                /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                confirmadoEm: string | null;
+                                /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                localizador?: string | null;
+                            } | null;
+                            /** @description Quando o pedido ficou pronto no provedor (RTP) */
+                            prontoEm: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_entrega" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
@@ -11115,6 +14916,19 @@ export interface operations {
                             distanciaEstimadaM: number | null;
                             /** @description Entregue pela confirmação no painel (restaurante ou central) */
                             confirmadaNoPainel: boolean;
+                            /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                            integracao: {
+                                /** @description Provedor do pedido (ex.: ifood) */
+                                provedor: string;
+                                /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                codigoPedido: string;
+                                /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                confirmadoEm: string | null;
+                                /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                localizador?: string | null;
+                            } | null;
+                            /** @description Quando o pedido ficou pronto no provedor (RTP) */
+                            prontoEm: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_entrega" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
@@ -11358,6 +15172,19 @@ export interface operations {
                             distanciaEstimadaM: number | null;
                             /** @description Entregue pela confirmação no painel (restaurante ou central) */
                             confirmadaNoPainel: boolean;
+                            /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                            integracao: {
+                                /** @description Provedor do pedido (ex.: ifood) */
+                                provedor: string;
+                                /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                codigoPedido: string;
+                                /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                confirmadoEm: string | null;
+                                /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                localizador?: string | null;
+                            } | null;
+                            /** @description Quando o pedido ficou pronto no provedor (RTP) */
+                            prontoEm: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_entrega" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
@@ -11530,6 +15357,19 @@ export interface operations {
                             distanciaEstimadaM: number | null;
                             /** @description Entregue pela confirmação no painel (restaurante ou central) */
                             confirmadaNoPainel: boolean;
+                            /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                            integracao: {
+                                /** @description Provedor do pedido (ex.: ifood) */
+                                provedor: string;
+                                /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                codigoPedido: string;
+                                /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                confirmadoEm: string | null;
+                                /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                localizador?: string | null;
+                            } | null;
+                            /** @description Quando o pedido ficou pronto no provedor (RTP) */
+                            prontoEm: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_entrega" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
@@ -11698,6 +15538,19 @@ export interface operations {
                             distanciaEstimadaM: number | null;
                             /** @description Entregue pela confirmação no painel (restaurante ou central) */
                             confirmadaNoPainel: boolean;
+                            /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                            integracao: {
+                                /** @description Provedor do pedido (ex.: ifood) */
+                                provedor: string;
+                                /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                codigoPedido: string;
+                                /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                confirmadoEm: string | null;
+                                /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                localizador?: string | null;
+                            } | null;
+                            /** @description Quando o pedido ficou pronto no provedor (RTP) */
+                            prontoEm: string | null;
                             /** Format: date-time */
                             criadoEm: string;
                             acoesPermitidas: ("liberar_agendada" | "liberar_agendada_para_aceite" | "aceitar_pela_empresa" | "recusar_pela_empresa" | "incluir_em_rota" | "retirar_da_rota" | "atribuir" | "chegar_coleta" | "devolver_para_fila" | "coletar" | "iniciar_parada" | "adiar_parada" | "chegar_destino" | "marcar_ausente" | "esgotar_espera" | "aguardar_mais" | "informar_novo_destino" | "autorizar_retorno" | "recusada_pelo_cliente" | "concluir" | "confirmar_entrega" | "confirmar_devolucao" | "cancelar" | "cancelar_apos_coleta" | "marcar_extraviada")[];
@@ -11821,6 +15674,17 @@ export interface operations {
                                     lat: number;
                                     lng: number;
                                 } | null;
+                                /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                                integracao: {
+                                    /** @description Provedor do pedido (ex.: ifood) */
+                                    provedor: string;
+                                    /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                    codigoPedido: string;
+                                    /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                    confirmadoEm: string | null;
+                                    /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                    localizador?: string | null;
+                                } | null;
                             }[];
                         }[];
                         meta: {
@@ -11923,6 +15787,17 @@ export interface operations {
                                 coordenadaDestino: {
                                     lat: number;
                                     lng: number;
+                                } | null;
+                                /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                                integracao: {
+                                    /** @description Provedor do pedido (ex.: ifood) */
+                                    provedor: string;
+                                    /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                    codigoPedido: string;
+                                    /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                    confirmadoEm: string | null;
+                                    /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                    localizador?: string | null;
                                 } | null;
                             }[];
                         };
@@ -12042,6 +15917,17 @@ export interface operations {
                                 coordenadaDestino: {
                                     lat: number;
                                     lng: number;
+                                } | null;
+                                /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                                integracao: {
+                                    /** @description Provedor do pedido (ex.: ifood) */
+                                    provedor: string;
+                                    /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                    codigoPedido: string;
+                                    /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                    confirmadoEm: string | null;
+                                    /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                    localizador?: string | null;
                                 } | null;
                             }[];
                         };
@@ -12249,6 +16135,17 @@ export interface operations {
                                     lat: number;
                                     lng: number;
                                 } | null;
+                                /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                                integracao: {
+                                    /** @description Provedor do pedido (ex.: ifood) */
+                                    provedor: string;
+                                    /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                    codigoPedido: string;
+                                    /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                    confirmadoEm: string | null;
+                                    /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                    localizador?: string | null;
+                                } | null;
                             }[];
                         };
                     };
@@ -12372,6 +16269,17 @@ export interface operations {
                                     lat: number;
                                     lng: number;
                                 } | null;
+                                /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                                integracao: {
+                                    /** @description Provedor do pedido (ex.: ifood) */
+                                    provedor: string;
+                                    /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                    codigoPedido: string;
+                                    /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                    confirmadoEm: string | null;
+                                    /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                    localizador?: string | null;
+                                } | null;
                             }[];
                         };
                     };
@@ -12493,6 +16401,17 @@ export interface operations {
                                 coordenadaDestino: {
                                     lat: number;
                                     lng: number;
+                                } | null;
+                                /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                                integracao: {
+                                    /** @description Provedor do pedido (ex.: ifood) */
+                                    provedor: string;
+                                    /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                    codigoPedido: string;
+                                    /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                    confirmadoEm: string | null;
+                                    /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                    localizador?: string | null;
                                 } | null;
                             }[];
                         };
@@ -12714,6 +16633,17 @@ export interface operations {
                                     lat: number;
                                     lng: number;
                                 } | null;
+                                /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                                integracao: {
+                                    /** @description Provedor do pedido (ex.: ifood) */
+                                    provedor: string;
+                                    /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                    codigoPedido: string;
+                                    /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                    confirmadoEm: string | null;
+                                    /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                    localizador?: string | null;
+                                } | null;
                             }[];
                         };
                     };
@@ -12843,6 +16773,17 @@ export interface operations {
                                 coordenadaDestino: {
                                     lat: number;
                                     lng: number;
+                                } | null;
+                                /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                                integracao: {
+                                    /** @description Provedor do pedido (ex.: ifood) */
+                                    provedor: string;
+                                    /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                    codigoPedido: string;
+                                    /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                    confirmadoEm: string | null;
+                                    /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                    localizador?: string | null;
                                 } | null;
                             }[];
                         };
@@ -13025,6 +16966,17 @@ export interface operations {
                                 } | null;
                                 rotaId: string | null;
                                 motoboyId: string | null;
+                                /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                                integracao: {
+                                    /** @description Provedor do pedido (ex.: ifood) */
+                                    provedor: string;
+                                    /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                    codigoPedido: string;
+                                    /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                    confirmadoEm: string | null;
+                                    /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                    localizador?: string | null;
+                                } | null;
                                 /** Format: date-time */
                                 criadoEm: string;
                             }[];
@@ -13155,6 +17107,17 @@ export interface operations {
                                     lat: number;
                                     lng: number;
                                 } | null;
+                                /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                                integracao: {
+                                    /** @description Provedor do pedido (ex.: ifood) */
+                                    provedor: string;
+                                    /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                    codigoPedido: string;
+                                    /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                    confirmadoEm: string | null;
+                                    /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                    localizador?: string | null;
+                                } | null;
                             }[];
                         };
                     };
@@ -13273,6 +17236,17 @@ export interface operations {
                                 coordenadaDestino: {
                                     lat: number;
                                     lng: number;
+                                } | null;
+                                /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                                integracao: {
+                                    /** @description Provedor do pedido (ex.: ifood) */
+                                    provedor: string;
+                                    /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                    codigoPedido: string;
+                                    /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                    confirmadoEm: string | null;
+                                    /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                    localizador?: string | null;
                                 } | null;
                             }[];
                             motoboy: {
@@ -13497,6 +17471,17 @@ export interface operations {
                                     lat: number;
                                     lng: number;
                                 } | null;
+                                /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                                integracao: {
+                                    /** @description Provedor do pedido (ex.: ifood) */
+                                    provedor: string;
+                                    /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                    codigoPedido: string;
+                                    /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                    confirmadoEm: string | null;
+                                    /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                    localizador?: string | null;
+                                } | null;
                             }[];
                         };
                     };
@@ -13717,6 +17702,17 @@ export interface operations {
                                     lat: number;
                                     lng: number;
                                 } | null;
+                                /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                                integracao: {
+                                    /** @description Provedor do pedido (ex.: ifood) */
+                                    provedor: string;
+                                    /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                    codigoPedido: string;
+                                    /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                    confirmadoEm: string | null;
+                                    /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                    localizador?: string | null;
+                                } | null;
                             }[];
                         };
                     };
@@ -13846,6 +17842,17 @@ export interface operations {
                                 coordenadaDestino: {
                                     lat: number;
                                     lng: number;
+                                } | null;
+                                /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                                integracao: {
+                                    /** @description Provedor do pedido (ex.: ifood) */
+                                    provedor: string;
+                                    /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                    codigoPedido: string;
+                                    /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                    confirmadoEm: string | null;
+                                    /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                    localizador?: string | null;
                                 } | null;
                             }[];
                         };
@@ -13981,6 +17988,17 @@ export interface operations {
                                 coordenadaDestino: {
                                     lat: number;
                                     lng: number;
+                                } | null;
+                                /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                                integracao: {
+                                    /** @description Provedor do pedido (ex.: ifood) */
+                                    provedor: string;
+                                    /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                    codigoPedido: string;
+                                    /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                    confirmadoEm: string | null;
+                                    /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                    localizador?: string | null;
                                 } | null;
                                 /** @description Do cliente, até a parada terminar; depois, null */
                                 telefone: string | null;
@@ -14163,6 +18181,17 @@ export interface operations {
                                     lat: number;
                                     lng: number;
                                 } | null;
+                                /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                                integracao: {
+                                    /** @description Provedor do pedido (ex.: ifood) */
+                                    provedor: string;
+                                    /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                    codigoPedido: string;
+                                    /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                    confirmadoEm: string | null;
+                                    /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                    localizador?: string | null;
+                                } | null;
                                 /** @description Do cliente, até a parada terminar; depois, null */
                                 telefone: string | null;
                                 coleta: {
@@ -14340,6 +18369,17 @@ export interface operations {
                                 coordenadaDestino: {
                                     lat: number;
                                     lng: number;
+                                } | null;
+                                /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                                integracao: {
+                                    /** @description Provedor do pedido (ex.: ifood) */
+                                    provedor: string;
+                                    /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                    codigoPedido: string;
+                                    /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                    confirmadoEm: string | null;
+                                    /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                    localizador?: string | null;
                                 } | null;
                                 /** @description Do cliente, até a parada terminar; depois, null */
                                 telefone: string | null;
@@ -14524,6 +18564,17 @@ export interface operations {
                                     lat: number;
                                     lng: number;
                                 } | null;
+                                /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                                integracao: {
+                                    /** @description Provedor do pedido (ex.: ifood) */
+                                    provedor: string;
+                                    /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                    codigoPedido: string;
+                                    /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                    confirmadoEm: string | null;
+                                    /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                    localizador?: string | null;
+                                } | null;
                                 /** @description Do cliente, até a parada terminar; depois, null */
                                 telefone: string | null;
                                 coleta: {
@@ -14707,6 +18758,17 @@ export interface operations {
                                     lat: number;
                                     lng: number;
                                 } | null;
+                                /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                                integracao: {
+                                    /** @description Provedor do pedido (ex.: ifood) */
+                                    provedor: string;
+                                    /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                    codigoPedido: string;
+                                    /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                    confirmadoEm: string | null;
+                                    /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                    localizador?: string | null;
+                                } | null;
                                 /** @description Do cliente, até a parada terminar; depois, null */
                                 telefone: string | null;
                                 coleta: {
@@ -14889,6 +18951,17 @@ export interface operations {
                                 coordenadaDestino: {
                                     lat: number;
                                     lng: number;
+                                } | null;
+                                /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                                integracao: {
+                                    /** @description Provedor do pedido (ex.: ifood) */
+                                    provedor: string;
+                                    /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                    codigoPedido: string;
+                                    /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                    confirmadoEm: string | null;
+                                    /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                    localizador?: string | null;
                                 } | null;
                                 /** @description Do cliente, até a parada terminar; depois, null */
                                 telefone: string | null;
@@ -15196,6 +19269,17 @@ export interface operations {
                                     lat: number;
                                     lng: number;
                                 } | null;
+                                /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                                integracao: {
+                                    /** @description Provedor do pedido (ex.: ifood) */
+                                    provedor: string;
+                                    /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                    codigoPedido: string;
+                                    /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                    confirmadoEm: string | null;
+                                    /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                    localizador?: string | null;
+                                } | null;
                                 /** @description Do cliente, até a parada terminar; depois, null */
                                 telefone: string | null;
                                 coleta: {
@@ -15379,6 +19463,17 @@ export interface operations {
                                 coordenadaDestino: {
                                     lat: number;
                                     lng: number;
+                                } | null;
+                                /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                                integracao: {
+                                    /** @description Provedor do pedido (ex.: ifood) */
+                                    provedor: string;
+                                    /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                    codigoPedido: string;
+                                    /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                    confirmadoEm: string | null;
+                                    /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                    localizador?: string | null;
                                 } | null;
                                 /** @description Do cliente, até a parada terminar; depois, null */
                                 telefone: string | null;
@@ -15569,6 +19664,17 @@ export interface operations {
                                     lat: number;
                                     lng: number;
                                 } | null;
+                                /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                                integracao: {
+                                    /** @description Provedor do pedido (ex.: ifood) */
+                                    provedor: string;
+                                    /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                    codigoPedido: string;
+                                    /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                    confirmadoEm: string | null;
+                                    /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                    localizador?: string | null;
+                                } | null;
                                 /** @description Do cliente, até a parada terminar; depois, null */
                                 telefone: string | null;
                                 coleta: {
@@ -15752,6 +19858,17 @@ export interface operations {
                                 coordenadaDestino: {
                                     lat: number;
                                     lng: number;
+                                } | null;
+                                /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                                integracao: {
+                                    /** @description Provedor do pedido (ex.: ifood) */
+                                    provedor: string;
+                                    /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                    codigoPedido: string;
+                                    /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                    confirmadoEm: string | null;
+                                    /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                    localizador?: string | null;
                                 } | null;
                                 /** @description Do cliente, até a parada terminar; depois, null */
                                 telefone: string | null;
@@ -23258,6 +27375,17 @@ export interface operations {
                                     coordenadaDestino: {
                                         lat: number;
                                         lng: number;
+                                    } | null;
+                                    /** @description Pedido de integração que originou a entrega; null quando lançada no painel */
+                                    integracao: {
+                                        /** @description Provedor do pedido (ex.: ifood) */
+                                        provedor: string;
+                                        /** @description Número do pedido no provedor (displayId), para o selo "iFood #1234" */
+                                        codigoPedido: string;
+                                        /** @description Quando o restaurante confirmou o pedido no provedor (CFM); null antes disso */
+                                        confirmadoEm: string | null;
+                                        /** @description Código para ligar no 0800 do provedor; ausente para a empresa de motofrete */
+                                        localizador?: string | null;
                                     } | null;
                                     /** @description Do cliente, até a parada terminar; depois, null */
                                     telefone: string | null;

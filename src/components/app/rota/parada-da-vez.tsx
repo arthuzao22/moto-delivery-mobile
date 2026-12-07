@@ -22,6 +22,7 @@ import { aparenciaDoEstado, CONFIRMADA_NO_PAINEL } from '@/lib/estados-da-entreg
 import { useCores } from '@/lib/provedor-de-tema';
 import { linkDoDiscador, linkDoWhatsapp } from '@/lib/navegacao';
 import { paradaAtual } from '@/lib/parada-atual';
+import { localizadorDoPedido, seloDoPedido } from '@/lib/pedido-do-provedor';
 import { linhasDoResumo } from '@/lib/resumo-da-rota';
 import { BotoesDeNavegacao } from './botoes-de-navegacao';
 import { ProgressoDasParadas } from './progresso-das-paradas';
@@ -132,6 +133,7 @@ function CartaoDaParada({ parada }: { readonly parada: Parada }): ReactNode {
         <View className="items-end gap-1.5">
           <Badge rotulo={estado.rotulo} variante={estado.variante} icone={estado.icone} />
           {parada.confirmadaNoPainel ? <Badge {...CONFIRMADA_NO_PAINEL} /> : null}
+          {parada.integracao === null ? null : <Badge rotulo={seloDoPedido(parada.integracao)} />}
         </View>
       </View>
       <View className="flex-row gap-3">
@@ -192,11 +194,12 @@ function Contato({ parada }: { readonly parada: Parada }): ReactNode {
   const { contato } = useAcoesDaRota();
   const { telefone } = parada;
   if (telefone === null || !parada.acoesPermitidas.includes('contato')) return null;
+  const localizador = localizadorDoPedido(parada.integracao);
   const chamar = (canal: 'ligacao' | 'whatsapp'): void => {
     contato.mutate({ entregaId: parada.entregaId, canal });
     void Linking.openURL(canal === 'ligacao' ? linkDoDiscador(telefone) : linkDoWhatsapp(telefone));
   };
-  return (
+  const botoes = (
     <View className="flex-row gap-3">
       <View className="flex-1">
         <Button variante="contorno" onPress={() => chamar('ligacao')}>
@@ -209,6 +212,20 @@ function Contato({ parada }: { readonly parada: Parada }): ReactNode {
         </Button>
       </View>
     </View>
+  );
+  if (localizador === null) return botoes;
+  // O iFood mascara o telefone do cliente num 0800: a ligação só chega a ele com o localizador.
+  return (
+    <Card className="gap-3 p-4">
+      <View className="gap-1">
+        <Text variante="eyebrow">Localizador do pedido</Text>
+        <Text variante="valor" className="tabular-nums" selectable>
+          {localizador}
+        </Text>
+        <Text variante="secundario">Ao ligar, digite este código quando a ligação pedir.</Text>
+      </View>
+      {botoes}
+    </Card>
   );
 }
 

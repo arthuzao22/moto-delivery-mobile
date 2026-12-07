@@ -50,6 +50,7 @@ function parada(entregaId: string, status: string, ordem: number, aReceber = fal
     comprovante: { exigido: 'nenhum', tipo: null, pendente: false },
     ausencia: null,
     confirmadaNoPainel: false,
+    integracao: null,
     acoesPermitidas: [],
   };
 }
