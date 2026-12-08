@@ -15,8 +15,9 @@ import {
   Trash2,
   type LucideIcon,
 } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Alert, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { BASE_DA_API, VERSAO_DO_APP } from '@/api/cliente';
 import { ehErroDaApi } from '@/api/erro-da-api';
 import { useEu } from '@/api/eu';
@@ -57,6 +58,7 @@ function iniciais(nome: string): string {
  * fica impedido enquanto o turno estiver aberto (decisão de 03/12/2026).
  */
 export default function Perfil(): ReactNode {
+  const router = useRouter();
   const eu = useEu();
   const vinculos = useVinculos();
   const { sair } = useSessao();
@@ -121,7 +123,7 @@ export default function Perfil(): ReactNode {
               rotulo="Excluir minha conta"
               link="exclusaoDeConta"
               destrutiva
-              aoTocar={confirmarExclusao}
+              aoTocar={() => router.push('/excluir-conta')}
             />
           </Card>
         </Secao>
@@ -180,22 +182,6 @@ function Linha(props: {
         </Text>
       </View>
     </LinhaDoCard>
-  );
-}
-
-/**
- * Exclusão da conta e dos dados (Google Play e Apple 5.1.1(v)): o pedido é feito na página pública,
- * que também serve a quem já desinstalou o app. A empresa precisa guardar parte do histórico
- * (entregas e valores) pelo prazo legal; a página explica o que é apagado e o que fica.
- */
-function confirmarExclusao(): void {
-  Alert.alert(
-    'Excluir sua conta?',
-    'Vamos abrir a página de exclusão. Lá você confirma o pedido, e sua conta e seus dados pessoais são apagados. Entregas e valores que a lei manda guardar ficam com a empresa pelo prazo legal.',
-    [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Continuar', style: 'destructive', onPress: () => void abrirLink('exclusaoDeConta') },
-    ],
   );
 }
 

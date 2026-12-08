@@ -170,6 +170,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/app/conta/excluir": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** O motoboy exclui a própria conta: confirma a senha (errada: 422 senha_incorreta), apaga nome, e-mail, telefone, Pix, apelido, última posição, push e links, suspende os vínculos e revoga as sessões. Entregas, valores e CPF ficam com a empresa. 422 turno_aberto e 422 conta_com_outros_acessos (equipe de empresa ou restaurante, admin da plataforma) */
+        post: operations["auth.excluirConta"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/cep/{cep}": {
         parameters: {
             query?: never;
@@ -3972,6 +3989,106 @@ export interface operations {
             };
             /** @description Regra de negócio recusou (regra_violada e códigos específicos) */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Muitas tentativas (limite_excedido, conta_bloqueada) */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Erro interno; o detalhe fica no log com o requestId */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+        };
+    };
+    "auth.excluirConta": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Chave única por ação (8 a 100 caracteres). Repetir com o mesmo corpo devolve a mesma resposta. */
+                "Idempotency-Key": string;
+                /** @description Versão do app (x.y.z). Abaixo da mínima, 426 app_desatualizado com detalhes.versaoMinima. */
+                "X-App-Version"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Senha atual da conta */
+                    senha: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        dados: {
+                            /** @constant */
+                            excluida: true;
+                        };
+                    };
+                };
+            };
+            /** @description Dados inválidos (validacao, json_invalido) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem sessão, credenciais erradas ou token vencido (token_expirado) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Sem permissão (sem_permissao, csrf_invalido, sem_organizacao_ativa) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description Regra de negócio recusou (regra_violada e códigos específicos) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Erro"];
+                };
+            };
+            /** @description X-App-Version abaixo da mínima */
+            426: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -16958,6 +17075,11 @@ export interface operations {
                                 id: string;
                                 codigo: string;
                                 status: string;
+                                /**
+                                 * Format: uuid
+                                 * @description Parceria do pedido: a lista de motoboys para atribuir é por parceria
+                                 */
+                                parceriaId: string;
                                 cliente: string;
                                 destino: string;
                                 coordenada: {
@@ -16979,6 +17101,20 @@ export interface operations {
                                 } | null;
                                 /** Format: date-time */
                                 criadoEm: string;
+                                /** @description Oferta mais recente da rota do pedido enquanto nenhum motoboy aceitou (rota pronta ou ofertada); null nos demais casos */
+                                oferta: {
+                                    /** Format: uuid */
+                                    motoboyId: string;
+                                    nome: string;
+                                    apelido: string | null;
+                                    /** @enum {string} */
+                                    status: "enviada" | "visualizada" | "aceita" | "recusada" | "expirada" | "retirada";
+                                    /** Format: date-time */
+                                    expiraEm: string;
+                                    respondidaEm: string | null;
+                                } | null;
+                                /** @description atribuir: POST /distribuicao/atribuir com o pedido; ofertar: POST /distribuicao/rotas/{rotaId}/ofertar (depois de recusa ou expiração) */
+                                acoesPermitidas: ("atribuir" | "ofertar")[];
                             }[];
                             motoboys: {
                                 /** Format: uuid */

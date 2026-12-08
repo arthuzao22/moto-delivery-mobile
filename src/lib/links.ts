@@ -1,9 +1,9 @@
 import { Linking } from 'react-native';
 
 /**
- * Páginas públicas exigidas pelas lojas (Google Play e App Store), servidas pela landing page em
- * `zgo.zanart.com.br`. As mesmas URLs vão no Play Console e no App Store Connect: precisam estar no
- * ar antes do envio. Os textos de partida estão em `docs/lojas/`.
+ * Páginas públicas exigidas pelas lojas (Google Play e App Store), servidas pelo painel web
+ * (`moto-delivery-web/src/features/privacidade/`) no domínio `zgo.zanart.com.br`. As mesmas URLs
+ * vão no Play Console e no App Store Connect: precisam estar no ar antes do envio (`docs/lojas/`).
  */
 const SITE = 'https://zgo.zanart.com.br';
 

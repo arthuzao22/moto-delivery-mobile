@@ -20,6 +20,10 @@ const MENSAGENS: Readonly<Record<string, string>> = {
   usuario_inativo: 'Este acesso está desativado. Fale com a central.',
   sem_vinculo_motoboy: 'Este acesso não é de motoboy. Fale com a central.',
   sem_permissao: 'Você não pode fazer isso.',
+  // Exclusão da conta
+  senha_incorreta: 'Senha incorreta.',
+  turno_aberto: 'Encerre o turno antes de excluir a conta.',
+  conta_com_outros_acessos: 'Sua conta também é usada no painel. Peça a exclusão pelo canal de privacidade.',
   // Estado e repetição
   validacao: 'Confira os dados e tente de novo.',
   transicao_invalida: 'Isso não vale mais agora. A tela foi atualizada.',

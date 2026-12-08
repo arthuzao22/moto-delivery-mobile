@@ -39,6 +39,7 @@ export default function LayoutDoApp(): ReactNode {
         <Stack.Screen name="entrega/[id]/index" />
         <Stack.Screen name="entrega/[id]/pagamento" options={{ presentation: 'modal' }} />
         <Stack.Screen name="ocorrencia" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="excluir-conta" options={{ presentation: 'modal' }} />
         <Stack.Screen name="entrega/[id]/recusa" options={{ presentation: 'modal' }} />
         <Stack.Screen name="entrega/[id]/devolucao" options={{ presentation: 'modal' }} />
         <Stack.Screen

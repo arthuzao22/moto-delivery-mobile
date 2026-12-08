@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { novaChave } from '@/api/chave';
 import { api } from '@/api/cliente';
 import { dadosDe } from '@/api/executar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -24,6 +25,8 @@ interface Sessao {
   readonly situacao: SituacaoDaSessao;
   entrar(credenciais: { readonly email: string; readonly senha: string }): Promise<void>;
   sair(): Promise<void>;
+  /** Exclui a conta na API (POST /app/conta/excluir) e só então esquece a sessão no aparelho. */
+  excluirConta(senha: string): Promise<void>;
 }
 
 const ContextoDaSessao = createContext<Sessao | null>(null);
@@ -131,7 +134,21 @@ export function ProvedorDeSessao({ children }: { readonly children: ReactNode })
     await esquecer(false);
   }, [esquecer]);
 
-  const valor = useMemo<Sessao>(() => ({ situacao, entrar, sair }), [situacao, entrar, sair]);
+  // A API já derrubou as sessões e apagou o token de push: aqui só falta esquecer o aparelho.
+  // Erro (senha errada, turno aberto) sobe para a tela e a sessão continua.
+  const excluirConta = useCallback(
+    async (senha: string) => {
+      const cabecalho = { 'Idempotency-Key': novaChave('excluir-conta') };
+      await dadosDe(api.POST('/app/conta/excluir', { params: { header: cabecalho }, body: { senha } }));
+      await esquecer(false);
+    },
+    [esquecer],
+  );
+
+  const valor = useMemo<Sessao>(
+    () => ({ situacao, entrar, sair, excluirConta }),
+    [situacao, entrar, sair, excluirConta],
+  );
   return <ContextoDaSessao.Provider value={valor}>{children}</ContextoDaSessao.Provider>;
 }
 
