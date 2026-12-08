@@ -763,7 +763,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Pausa a conexão: os eventos da loja passam a ser ignorados e o polling para */
+        /** Pausa a conexão: pedido novo da loja passa a ser ignorado; o polling continua para os pedidos em andamento receberem os eventos */
         post: operations["plataforma.integracoes.pausar"];
         delete?: never;
         options?: never;
