@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useRouter } from 'expo-router';
 import { Linking, ScrollView, View } from 'react-native';
 import { ehErroDaApi } from '@/api/erro-da-api';
@@ -10,6 +10,7 @@ import {
   type Inicio as DadosDoInicio,
 } from '@/api/turno';
 import { AvisoDeEconomiaDeBateria } from '@/components/app/aviso-de-economia-de-bateria';
+import { AvisoDeLocalizacao } from '@/components/app/aviso-de-localizacao';
 import { AvisoDeConflito, AvisoDeEntregaConfirmada } from '@/components/app/aviso-de-sinal';
 import { TelaDeAba } from '@/components/app/barra-de-abas';
 import { BarraDeAcao } from '@/components/app/barra-de-acao';
@@ -22,11 +23,12 @@ import { TelaDaRota } from '@/components/app/rota/tela-da-rota';
 import { FaixaDoTopo } from '@/components/app/faixa-do-topo';
 import { MapaDoInicio } from '@/components/app/mapa/mapa-do-inicio';
 import { NOME_DO_PRODUTO } from '@/lib/marca';
+import { Aviso } from '@/components/ui/aviso';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { AVISO_DE_BATERIA } from '@/gps/aviso-de-bateria';
 import { abrirEconomiaDeBateria } from '@/gps/economia-de-bateria';
-import { segundoPlanoDisponivel } from '@/gps/rastreamento';
+import { segundoPlanoDisponivel, situacaoDaPermissao, type SituacaoDaPermissao } from '@/gps/rastreamento';
 
 type Estado = EstadoDoTurno;
 
@@ -138,17 +140,35 @@ function Conteudo({
 
 function Acoes({ estado }: { readonly estado: Estado }): ReactNode {
   const { abrir, disponibilidade, encerrar } = useAcoesDoTurno();
+  const [divulgando, setDivulgando] = useState(false);
   const ocupado = abrir.isPending || disponibilidade.isPending || encerrar.isPending;
   const erro = mensagemDoErro(abrir.error ?? disponibilidade.error ?? encerrar.error);
+  // Sem a permissão ainda, a divulgação vem antes do pedido do sistema (Google Play).
+  const iniciar = async (): Promise<void> => {
+    const situacao = await situacaoDaPermissao().catch((): SituacaoDaPermissao => 'negada');
+    if (situacao === 'ok') abrir.mutate();
+    else setDivulgando(true);
+  };
+  if (estado === 'sem_turno' && divulgando) {
+    return (
+      <BarraDeAcao>
+        <AvisoDeLocalizacao
+          continuar={() => {
+            setDivulgando(false);
+            abrir.mutate();
+          }}
+          cancelar={() => setDivulgando(false)}
+        />
+      </BarraDeAcao>
+    );
+  }
   return (
     <BarraDeAcao>
       {erro === null ? null : <AvisoDeErro texto={erro.texto} caminho={erro.caminho} />}
       {estado === 'sem_turno' ? (
-        <>
-          <Button disabled={ocupado} onPress={() => abrir.mutate()}>
-            <Text>{abrir.isPending ? 'Abrindo…' : 'Iniciar turno'}</Text>
-          </Button>
-        </>
+        <Button disabled={ocupado} onPress={() => void iniciar()}>
+          <Text>{abrir.isPending ? 'Abrindo…' : 'Iniciar turno'}</Text>
+        </Button>
       ) : null}
       {estado === 'disponivel' ? (
         <Button variante="secundario" disabled={ocupado} onPress={() => disponibilidade.mutate('pausa')}>
@@ -195,8 +215,7 @@ function AvisoDeErro({
   readonly caminho: CaminhoDoErro;
 }): ReactNode {
   return (
-    <View accessibilityLiveRegion="polite" className="gap-3 rounded-2xl border border-destructive p-4">
-      <Text className="text-destructive">{texto}</Text>
+    <Aviso texto={texto}>
       {caminho === 'ajustes' ? (
         <Button variante="contorno" onPress={() => void Linking.openSettings()}>
           <Text>Abrir Ajustes</Text>
@@ -207,7 +226,7 @@ function AvisoDeErro({
           <Text>{AVISO_DE_BATERIA.botao}</Text>
         </Button>
       ) : null}
-    </View>
+    </Aviso>
   );
 }
 

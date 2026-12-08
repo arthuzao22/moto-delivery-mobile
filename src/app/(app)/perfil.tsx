@@ -1,17 +1,22 @@
 import {
   AlertTriangle,
   Building2,
+  ChevronRight,
+  FileText,
+  LifeBuoy,
   Mail,
   MapPinOff,
   Moon,
   Server,
+  ShieldCheck,
   Smartphone,
   Store,
   Sun,
+  Trash2,
   type LucideIcon,
 } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
-import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Alert, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { BASE_DA_API, VERSAO_DO_APP } from '@/api/cliente';
 import { ehErroDaApi } from '@/api/erro-da-api';
 import { useEu } from '@/api/eu';
@@ -27,6 +32,7 @@ import { Card, LinhaDoCard } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
 import { formatarDataDoInstante } from '@/lib/datas';
+import { abrirLink, type Link } from '@/lib/links';
 import { motivoDoSairTravado, situacaoDoSair } from '@/lib/pode-sair';
 import { PREFERENCIAS_DE_TEMA, type PreferenciaDeTema } from '@/lib/preferencia-de-tema';
 import { useCores, useTema } from '@/lib/provedor-de-tema';
@@ -105,6 +111,20 @@ export default function Perfil(): ReactNode {
         <Secao titulo="Aparência">
           <SeletorDeTema />
         </Secao>
+        <Secao titulo="Privacidade e ajuda">
+          <Card>
+            <LinhaDeLink icone={ShieldCheck} rotulo="Política de privacidade" link="privacidade" primeira />
+            <LinhaDeLink icone={FileText} rotulo="Termos de uso" link="termos" />
+            <LinhaDeLink icone={LifeBuoy} rotulo="Ajuda e suporte" link="suporte" />
+            <LinhaDeLink
+              icone={Trash2}
+              rotulo="Excluir minha conta"
+              link="exclusaoDeConta"
+              destrutiva
+              aoTocar={confirmarExclusao}
+            />
+          </Card>
+        </Secao>
         <Secao titulo="Diagnóstico">
           <Card>
             <Linha icone={Smartphone} rotulo="Versão do app" valor={VERSAO_DO_APP} primeira mono />
@@ -160,6 +180,50 @@ function Linha(props: {
         </Text>
       </View>
     </LinhaDoCard>
+  );
+}
+
+/**
+ * Exclusão da conta e dos dados (Google Play e Apple 5.1.1(v)): o pedido é feito na página pública,
+ * que também serve a quem já desinstalou o app. A empresa precisa guardar parte do histórico
+ * (entregas e valores) pelo prazo legal; a página explica o que é apagado e o que fica.
+ */
+function confirmarExclusao(): void {
+  Alert.alert(
+    'Excluir sua conta?',
+    'Vamos abrir a página de exclusão. Lá você confirma o pedido, e sua conta e seus dados pessoais são apagados. Entregas e valores que a lei manda guardar ficam com a empresa pelo prazo legal.',
+    [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Continuar', style: 'destructive', onPress: () => void abrirLink('exclusaoDeConta') },
+    ],
+  );
+}
+
+function LinhaDeLink(props: {
+  readonly icone: LucideIcon;
+  readonly rotulo: string;
+  readonly link: Link;
+  readonly primeira?: boolean;
+  readonly destrutiva?: boolean;
+  readonly aoTocar?: () => void;
+}): ReactNode {
+  const { icone: Icone } = props;
+  const cores = useCores();
+  const cor = props.destrutiva === true ? cores.destructive : cores.muted;
+  return (
+    <Pressable
+      accessibilityRole="link"
+      onPress={props.aoTocar ?? (() => void abrirLink(props.link))}
+      className="active:opacity-70"
+    >
+      <LinhaDoCard primeira={props.primeira === true} className="min-h-12 flex-row items-center gap-3">
+        <Icone color={cor} size={TAMANHO_DO_ICONE} strokeWidth={2} />
+        <Text className={cn('flex-1', props.destrutiva === true ? 'text-destructive' : '')}>
+          {props.rotulo}
+        </Text>
+        <ChevronRight color={cores.muted} size={TAMANHO_DO_ICONE} strokeWidth={2} />
+      </LinhaDoCard>
+    </Pressable>
   );
 }
 

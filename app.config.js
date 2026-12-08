@@ -99,6 +99,19 @@ module.exports = ({ config }) => {
       bundleIdentifier: `${IDENTIFICADOR}${sufixo.id}`,
       supportsTablet: false,
       infoPlist: rede.ios,
+      // O push da oferta sai com interruptionLevel "time-sensitive" (documento 05 §4.3): sem esta
+      // autorização, o iOS o trata como comum e o "Não perturbe" o segura.
+      entitlements: { 'com.apple.developer.usernotifications.time-sensitive': true },
+      // Privacy Manifest (exigido pela App Store): o Expo junta o dos módulos; o app declara o
+      // UserDefaults, que o AsyncStorage usa (documento 05 §4.7).
+      privacyManifests: {
+        NSPrivacyAccessedAPITypes: [
+          {
+            NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryUserDefaults',
+            NSPrivacyAccessedAPITypeReasons: ['CA92.1'],
+          },
+        ],
+      },
     },
     android: {
       package: `${IDENTIFICADOR}${sufixo.id}`,
