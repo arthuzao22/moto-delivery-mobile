@@ -10,7 +10,7 @@
 | Sol forte, tela com brilho no máximo | Contraste alto; nada de texto cinza claro sobre preto; opção de tema claro |
 | Olhada rápida em semáforo | Uma informação dominante por tela; números grandes; status legível em 1 segundo |
 | Sinal fraco, 4G caindo | O app nunca trava esperando a rede: ação é registrada na hora e enviada depois |
-| Bateria importa | Sem animação contínua, sem mapa renderizado dentro do app, tela escura por padrão |
+| Bateria importa | Sem animação contínua; mapa só no Início com o turno aberto (MapLibre, decisão de 03/12/2026); tela escura por padrão |
 | Toque acidental em buraco/lombada | Ações irreversíveis exigem gesto deliberado (deslizar), não um toque |
 | Ganha por entrega | Velocidade: aceitar oferta é **um** toque; ganho aparece antes de aceitar |
 

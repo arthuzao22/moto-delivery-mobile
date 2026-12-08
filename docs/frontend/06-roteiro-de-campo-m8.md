@@ -29,7 +29,7 @@ Marque Android e iPhone separadamente.
 | 1 | GPS com a tela apagada | Abrir turno, apagar a tela, 30 min parado ou andando | Os pontos chegam no mapa do painel sem buraco maior que ~1 min |
 | 2 | Push da oferta | Oferecer entrega pelo painel com o app aberto, em segundo plano e fechado | Toca o som da oferta e o toque abre a oferta |
 | 3 | Permissões | Negar a localização; depois dar só "aproximada" | Aviso explicando o que fazer nos Ajustes |
-| 4 | Bateria (Android) | Medir com e sem "Ajustes > Apps > ZGo > Bateria > Sem restrições" (o app ainda não pede isso sozinho) | O GPS não para depois de 10 min de tela apagada; se parar, o app precisa pedir a exceção |
+| 4 | Bateria (Android) | Medir com e sem "Ajustes > Apps > ZGo > Bateria > Sem restrições" (o app exige tirar da economia de bateria para abrir o turno e avisa no Início) | O GPS não para depois de 10 min de tela apagada |
 | 5 | Voltar | Voltar do Android e gesto do iPhone no meio de uma ação | Nada se perde; o deslizar para confirmar não dispara sozinho |
 | 6 | Sem sinal | Modo avião no meio de uma entrega, confirmar paradas, voltar o sinal | As ações chegam ao painel na ordem, sem duplicar |
 | 7 | Sol | Tela no sol direto, brilho automático, temas claro e escuro | Endereço, valor a cobrar e botões legíveis |
@@ -49,4 +49,4 @@ Cada problema numa linha. A lista vira a fila de correções da semana 2 do pilo
 ## 4. Fica para depois
 
 - Sentry do app (relatório de erros sem dados de cliente): depende de conta e DSN.
-- APK `preview` para a rua: depende da API com HTTPS (Render ou VPS) e da variável `EXPO_PUBLIC_API_URL` no ambiente `preview` do EAS.
+- ~~APK `preview` para a rua~~: feito (API no Render, `EXPO_PUBLIC_API_URL` no `eas.json`; documento 04, situação de 02/12/2026).

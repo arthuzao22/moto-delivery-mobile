@@ -109,11 +109,11 @@ module.exports = {
 | `lucide-react-native`, `react-native-svg` | Ícones e logo |
 | `@expo-google-fonts/inter`, `@expo-google-fonts/jetbrains-mono`, `expo-font`, `expo-splash-screen` | Fontes |
 | `react-native-reanimated`, `react-native-gesture-handler` | Animações e o deslizar para confirmar |
-| `@gorhom/bottom-sheet` | Bottom sheets (pagamento, motivos) — o RN Reusables não traz um |
+| ~~`@gorhom/bottom-sheet`~~ | Não instalado: pagamento e motivos viraram telas modais do Expo Router |
 | `expo-haptics`, `expo-keep-awake`, `expo-status-bar`, `expo-linking` | Vibração, tela acesa na oferta, status bar, Waze/discador |
 | `@tanstack/react-query`, `openapi-fetch` | Dados da API (já previstos na documentação técnica) |
 
-**Não instalar**: outra biblioteca de componentes (Tamagui, gluestack, Paper), biblioteca de mapas (navegação é no Waze/Google Maps), biblioteca de animação extra.
+**Não instalar**: outra biblioteca de componentes (Tamagui, gluestack, Paper), biblioteca de animação extra. Exceção registrada: `@maplibre/maplibre-react-native` para o mapa do Início (03/12/2026); a navegação segue no Waze/Google Maps.
 
 ---
 

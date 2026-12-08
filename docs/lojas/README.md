@@ -1,6 +1,6 @@
 # Publicação nas lojas: o que está pronto e o que falta
 
-Levantamento de 07/12/2026, na branch `chore/expo-sdk-58`. Complementa o documento
+Levantamento de 07/12/2026 (commit `4028f70`, na `main` pelo merge `009066b`). Complementa o documento
 [05](../frontend/05-analise-android-ios.md) §4.7 e §7.
 
 ## Feito no app
@@ -9,7 +9,7 @@ Levantamento de 07/12/2026, na branch `chore/expo-sdk-58`. Complementa o documen
 | --- | --- |
 | A localização só é obrigatória com o turno aberto. Antes, o app inteiro travava sem ela (risco de recusa na Apple 5.1.1 e no Google) | `src/app/(app)/_layout.tsx`, `src/gps/localizacao-obrigatoria.ts` |
 | Divulgação antes do pedido de localização ("prominent disclosure" do Google), com o botão "Continuar" | `src/components/app/aviso-de-localizacao.tsx` (texto em `TEXTO_DA_DIVULGACAO`) |
-| Links de política de privacidade, termos e suporte no login e no Perfil | `src/lib/links.ts` |
+| Links de política de privacidade e termos no login; privacidade, termos e suporte no Perfil | `src/lib/links.ts` |
 | "Excluir minha conta" no Perfil, que abre a página de exclusão | `src/app/(app)/perfil.tsx` |
 | "Esqueci minha senha" no login (`POST /auth/senha/esqueci`) | `src/app/login.tsx`, `src/api/senha.ts` |
 | Autorização "time-sensitive" no iOS, sem a qual a oferta não fura o "Não perturbe" | `app.config.js` |

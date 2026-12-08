@@ -1,6 +1,6 @@
 # 04 — Plano de desenvolvimento do app do motoboy
 
-Feito a partir do contrato `moto-delivery-api/contrato/openapi.json` (commit `95d5cfa`, 10/11/2026). O app consome **as 25 rotas `/app/*`** e mais 4 de autenticação. O repositório `moto-delivery-mobile` está vazio, então o plano começa da fundação.
+Feito a partir do contrato `moto-delivery-api/contrato/openapi.json` (commit `95d5cfa`, 10/11/2026). Na origem, o app consumia as 25 rotas `/app/*` e mais 4 de autenticação, e o repositório estava vazio. Em 08/12/2026 o contrato tem 33 caminhos `/app/*`, e o app usa 27 deles mais 5 de `/auth` (ver §1).
 
 Os documentos 01 a 03 desta pasta dizem **como** o app se parece e se comporta: identidade, tela guiada pelo estado, toque de 56 px, deslizar para confirmar. Este diz **em que ordem** construir e **quais rotas** cada parte usa.
 
@@ -17,9 +17,15 @@ Os documentos 01 a 03 desta pasta dizem **como** o app se parece e se comporta: 
 | GPS | `POST /app/localizacao` (lote de até 100 pontos, só com turno aberto, precisão pior que 100 m é descartada) |
 | Oferta | `GET /app/ofertas`, `POST /app/ofertas/{id}/visualizar`, `/aceitar` (perdeu a disputa: `409 oferta_indisponivel`), `/recusar` |
 | Coleta | `POST /app/rotas/{id}/cheguei-coleta`, `/coletar` (coleta parcial: o que não veio volta para a fila), `/ordem` |
-| Parada | `POST /app/entregas/{id}/iniciar`, `/cheguei` (longe: `422 longe_do_destino`), `/contato`, `/recebimentos` (até 4 partes), `/entregar` |
+| Parada | `POST /app/entregas/{id}/iniciar`, `/cheguei` (longe: `422 longe_do_destino`), `/contato`, `/recebimentos` (até 4 partes), `/recebimentos/corrigir`, `/entregar` |
 | Problemas na porta | `/ausente`, `/recusada-pelo-cliente`, `/devolver` (código de 6 dígitos; errado: `422 codigo_devolucao_invalido`), `POST /app/ocorrencias` |
 | Dinheiro | `GET /app/caixa`, `GET /app/extrato` (até 62 dias, com memória de cálculo), `GET /app/fechamentos` |
+| Senha | `POST /auth/senha/esqueci` ("Esqueci minha senha" no login) |
+| Sair | `POST /app/dispositivo/desativar` antes do `/auth/logout` |
+| Histórico | `GET /app/entregas` (aba Entregas, até 31 dias) |
+| Perfil | `GET /app/vinculos` (restaurantes que veem a localização) |
+
+No contrato, mas sem uso no app: `GET /app/ofertas` (a oferta vem do `/app/inicio`), `/app/rotas/{id}/ordem`, `/app/arquivos/*` e `/app/entregas/{id}/comprovantes`.
 
 **O contrato já está pronto para trabalhar sem sinal.** Todas as ações de turno, coleta, parada e oferta exigem `Idempotency-Key`. As de turno, coleta e parada também aceitam `eventoEm`, com a hora real do toque. As de parada aceitam ainda a `posicao`. A exceção é a oferta: aceitar e recusar precisam de conexão, porque a disputa é decidida na hora.
 
@@ -27,7 +33,7 @@ Os documentos 01 a 03 desta pasta dizem **como** o app se parece e se comporta: 
 
 ## 2. Regras de integração (valem para todas as fases)
 
-1. **Tipos gerados.** `npm run gerar:api` = `openapi-typescript ../moto-delivery-api/contrato/openapi.json -o src/api/schema.d.ts`. O arquivo vai versionado e o CI não o regenera, porque o contrato fica no repositório da API: depois de `npm run openapi` na API, rode `npm run gerar:api` aqui e commite o resultado.
+1. **Tipos gerados.** `npm run gerar:api` roda `scripts/gerar-api.mjs`: lê `../moto-delivery-api/contrato/openapi.json`, move os `$defs` locais para `components.schemas` e grava `src/api/schema.d.ts` com o `openapi-typescript`. O arquivo vai versionado e o CI não o regenera, porque o contrato fica no repositório da API: depois de `npm run openapi` na API, rode `npm run gerar:api` aqui e commite o resultado.
 2. **Cliente único** (`src/api/cliente.ts`) com `openapi-fetch`:
    - `baseUrl` vem de `EXPO_PUBLIC_API_URL`, com `/api/v1` no fim;
    - middleware que coloca `Authorization: Bearer <access>`;
@@ -41,10 +47,10 @@ Os documentos 01 a 03 desta pasta dizem **como** o app se parece e se comporta: 
 5. **`/app/inicio` é a fonte da tela inicial.** O estado do app sai dele (sem turno, disponível, com oferta, coletando, em parada). Nenhuma tela guarda um estado próprio que contradiga a API.
 6. **Tempo real só invalida.** O Socket.IO conecta com `auth: { token }`, e o servidor põe o motoboy na sala dele.
    - `oferta.nova`, `oferta.expirada`, `oferta.retirada`, `rota.atualizada`, `rota.transferida` e `entrega.atualizada` fazem o app buscar `/app/inicio` de novo.
-   - O socket só fala com o app aberto. Com o app em segundo plano, quem acorda o motoboy é o push, que hoje só existe para `oferta.nova` e `rota.transferida`.
+   - O socket só fala com o app aberto. Com o app em segundo plano, quem acorda o motoboy é o push: `oferta.nova` (canal `ofertas`), `rota.transferida`, `rota.gps_parado` ("Seu GPS parou") e as decisões de `entrega.atualizada` que pedem ação (canal `avisos`).
 7. **Botões pelo `acoesPermitidas`.** A barra de ações de cada parada mostra só o que a API permite. Por exemplo, "Entregar" não aparece antes do "Cheguei".
 8. **Dinheiro é texto.** `valor`, `trocoDado` e totais são strings decimais. O teclado de valor monta a string; o app não soma com `number`.
-9. **Navegação externa sem custo.** Waze (`https://waze.com/ul?q=<endereço>&navigate=yes`) e Google Maps abrem pelo endereço em texto, igual ao protótipo. Não é preciso coordenada da API.
+9. **Navegação externa sem custo.** Waze, Google Maps e, no iPhone, Apple Maps abrem pela coordenada da parada (`coordenadaColeta`/`coordenadaDestino`) quando a API a tem, e pelo endereço em texto quando não tem (`src/lib/navegacao.ts`).
 10. **Ponte do `decode-uri-component` (27/11/2026, removida em 07/12/2026).** O `expo-router` 57 puxava o `query-string` 7 com o `decode-uri-component` 0.2.2 vulnerável (GHSA-vcc3-ghjq-m6fr, GHSA-qr28-fpjm-wq7f); a ponte em `vendor/` religava a 0.5.1. Na subida para o SDK 58 o `expo-router` deixou de usar o `query-string` (`npm ls query-string` vazio), e a ponte, o `overrides` e o teste saíram.
 11. **Toda chamada tem prazo** (20 s, `src/api/prazo-do-fetch.ts`): o fetch do React Native não tem timeout próprio. **Prazos da API** (oferta) são comparados com `agoraNoServidor()`, nunca com `Date.now()`.
 
@@ -132,7 +138,7 @@ Durações para um desenvolvedor só, em dias úteis. Cada fase é testada num c
 
 ### M6 — Sem sinal (5 dias)
 
-- **Fila persistente de ações** (`expo-sqlite` ou MMKV):
+- **Fila persistente de ações** (`expo-sqlite`, `src/fila/armazem-da-fila.ts`):
   - cada toque grava `{ rota, corpo, Idempotency-Key, eventoEm, posicao }` na hora;
   - a tela avança na mesma hora, de forma otimista;
   - o selo `sync-badge` mostra "2 ações aguardando sinal".
@@ -147,6 +153,7 @@ Durações para um desenvolvedor só, em dias úteis. Cada fase é testada num c
 - **Caixa do turno:** `GET /app/caixa`, com dinheiro em mãos por restaurante, recebimentos e acertos. É o que ele leva na conferência.
 - **Extrato:** `GET /app/extrato`, com total por dia e toque no dia para ver a memória de cálculo de cada entrega ("R$ 5,00 por entrega + R$ 1,20 por km").
 - **Fechamentos:** `GET /app/fechamentos`, com status de aberto, aprovado e pago.
+- **Entregas:** aba própria com `GET /app/entregas`: entregas terminadas no período, com situação, horário e ganho de cada uma.
 
 **Pronto quando:** o valor do extrato de um dia do seed bate com o fechamento gerado no painel (W5).
 
@@ -198,6 +205,13 @@ Durações para um desenvolvedor só, em dias úteis. Cada fase é testada num c
 
 Pendente dessas correções: teste no aparelho; tolerância na API para o refresh recém-trocado (a causa do logout forçado, exige revisão de segurança); tela "Atualize o app" no 426; confirmar que `POST /app/ofertas/{id}/aceitar` repete o 200 para a mesma chave. O checklist de trabalho fica em `C:\ProjetoMoto\PLANO-CORRECOES-APP.md`.
 
+**Situação em 08/12/2026 (app 1.2.0, tudo na `main` com push):**
+- **M0 a M7 com código na `main`.** Ficaram de fora: reordenar as paradas (`/app/rotas/{id}/ordem`), comprovante com foto (`/app/arquivos/*` e `/comprovantes`; a parada mostra "fale com a central") e a tela do `426`.
+- **Expo SDK 58** (`expo` ~58.1.1, React Native 0.88.1, React 19.3) e suporte ao Expo Go para mexer na interface (`81369ad`). No Expo Go não há GPS em segundo plano, push nem mapa.
+- **Versão 1.2.0** (`3d45d21`): o SDK 58 muda o código nativo e exige build nova; o `runtimeVersion` segue a versão, e o OTA feito para a 1.1.0 não chega a ela.
+- **F4 do iFood** (`c258c4b`): selo "iFood #1234" no resumo da rota e na parada, e localizador do pedido no cartão de contato até a parada terminar.
+- **Pendências das lojas** (`4028f70`): localização obrigatória só com turno aberto, divulgação antes do pedido, "Esqueci minha senha", links de privacidade e termos, "Excluir minha conta" no Perfil, time-sensitive e Privacy Manifest no iOS, ícone provisório e o componente `Aviso` (`src/components/ui/aviso.tsx`). O que falta está em `docs/lojas/README.md`.
+
 ---
 
 ## 4. Ordem para o piloto (junto com o painel web)
@@ -218,17 +232,17 @@ Pendente dessas correções: teste no aparelho; tolerância na API para o refres
 
 | Lacuna | Efeito no app | Pedido | Bloqueia? |
 | --- | --- | --- | --- |
-| A oferta não traz o ganho nem a distância (só código, bairros, coleta e prazo) | A tela de oferta não mostra "quanto vou ganhar", que o documento 02 prevê | Incluir `ganhoEstimado` e `kmEstimado` em `/app/ofertas` e `/app/inicio` | **Sim, para a tela de oferta como desenhada.** Contorno: mostrar número de paradas e bairros até a API entregar |
-| Push só para `oferta.nova` e `rota.transferida` | Com o app em segundo plano, o motoboy não fica sabendo da decisão sobre o cliente ausente nem de uma entrega cancelada | Push também para `entrega.atualizada` quando o motoboy precisa agir (decisão de ausente, cancelamento, novo destino) | Não, mas importa no campo |
-| Sem `arquivos` | Sem foto de comprovante e sem "autorizar terceiro" (exige foto) | Módulo `arquivos` já previsto | Não, se a política de comprovante das parcerias ficar desligada no piloto |
-| Schemas sem nome no OpenAPI | Tipos como `Parada` e `Oferta` são extraídos à mão | Schemas com nome (`.meta({ id })`) | Não. Contorno: `src/api/tipos.ts` |
-| Coordenada do destino depende de geocodificação | O "cheguei" com posição só recusa por distância quando o destino tem coordenada | `MapasService` (já no plano da API) | Não |
+| A oferta não traz o ganho (o `kmEstimado` já vem desde 18/11/2026) | A tela de oferta mostra paradas, bairros e km, sem "quanto vou ganhar" | Incluir `ganhoEstimado` em `/app/ofertas` e `/app/inicio` | Não. Contorno em uso |
+| ~~Push só para `oferta.nova` e `rota.transferida`~~ | Resolvida: push também para `entrega.atualizada` quando o motoboy precisa agir e para `rota.gps_parado` (documento 05 §2) | — | — |
+| `arquivos` e `/comprovantes` já existem na API, mas o app ainda não envia foto | Entrega que exige comprovante fica com o aviso "fale com a central"; sem "autorizar terceiro" (exige foto) | Implementar no app | Não, se a política de comprovante das parcerias ficar desligada no piloto |
+| Schemas sem nome no OpenAPI | Tipos como `Parada` e `Oferta` são extraídos à mão | Schemas com nome (`.meta({ id })`) | Não. Contorno: tipos derivados de `paths` em `src/api/turno.ts` e `src/api/rota.ts` |
+| ~~Coordenada do destino depende de geocodificação~~ | Resolvida: a parada traz `coordenadaColeta` e `coordenadaDestino` | — | — |
 
 ---
 
 ## 6. Decisões em aberto
 
-1. **Fila offline:** `expo-sqlite` (consulta e ordem garantidas) ou MMKV (mais simples). Recomendo `expo-sqlite`, porque a fila precisa de ordem e de reenvio parcial.
+1. ~~Fila offline~~ **Decidido:** `expo-sqlite` (`src/fila/armazem-da-fila.ts`), porque a fila precisa de ordem e de reenvio parcial; MMKV não foi usado.
 2. **iPhone no piloto?** Se algum dos 10 motoboys usar iPhone, o build de teste precisa de conta Apple Developer (US$ 99/ano) e TestFlight. Só Android dispensa isso no começo.
 3. **GPS em segundo plano:** o Google Play pede justificativa para localização "o tempo todo". Para o piloto com APK direto isso não se aplica, mas para publicar na loja é preciso preparar o vídeo e o texto.
 

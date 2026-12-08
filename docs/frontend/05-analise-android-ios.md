@@ -24,7 +24,7 @@ O objetivo é o mesmo app rodando em **Android e iOS desde o primeiro dia**, e n
 | --- | --- |
 | `moto-delivery-api` | S0 a S7 feitas e a S8 em andamento. Já tem as 29 rotas `/app/*`, arquivos (Vercel Blob), comprovantes, mapas (Google), coordenadas na parada e o script `npm run simular:motoboy`, que hoje faz o papel do app. |
 | `moto-delivery-web` | Adiantado: já fez o fechamento e a fatura (W5). |
-| `moto-delivery-mobile` | **Só a pasta `docs/`.** Não tem `package.json` nem código. O passo 0 do documento 03 se resume a criar o projeto. |
+| `moto-delivery-mobile` | **Só a pasta `docs/`** (em 17/11/2026). Não tinha `package.json` nem código. Hoje o app está no Expo SDK 58, versão 1.2.0 (documento 04). |
 
 Hoje, o mobile é o **caminho crítico do piloto**. A API e o painel estão à frente.
 
@@ -49,7 +49,7 @@ Achadas conferindo o contrato contra as telas do documento 02.
 | A1 | ✅ **Resolvida em 17/11/2026.** Antes, a parada só trazia texto de cliente e destino | — | A parada do app (em `rotaAtiva` e nas respostas das ações) agora traz `telefone` (até a parada terminar), `coleta.{endereco, instrucoes}`, `complemento`, `referencia`, `observacoes` e `pagamento.{forma, valorACobrar, trocoPara, trocoNecessario, maquininhaDe, recebimentoStatus}`, com o troco calculado pela API | — |
 | A2 | ✅ **Resolvida em 17/11/2026.** Antes, só a rota tinha `acoesPermitidas` | — | Cada parada tem `acoesPermitidas` com o nome da rota que o botão chama: `iniciar`, `cheguei`, `contato`, `recebimentos`, `comprovantes`, `ausente`, `recusada_pelo_cliente`, `entregar` e `devolver`. O `entregar` só aparece com o pagamento registrado e o comprovante exigido enviado | — |
 | A3 | ✅ **Resolvida em 17/11/2026.** Antes, a parada não dizia o comprovante exigido nem o prazo do ausente | — | A parada agora traz `comprovante.{exigido, tipo, pendente}`, em que `tipo` é o que enviar em `/comprovantes`, e `ausencia.{desde, expiraEm}`, o cronômetro, que é `null` fora da espera | — |
-| A4 | ✅ **Resolvida em 17/11/2026.** Antes, nenhum middleware conferia o `X-App-Version` | — | Nas rotas `/app/*` e `/auth/app/*`, a API responde `426 app_desatualizado` com `detalhes.versaoMinima` abaixo de `APP_VERSAO_MINIMA`, antes da autenticação. O app manda sempre a versão nativa (`Application.nativeApplicationVersion`, não a do OTA), e o `client.ts` trata o `426` com a tela de atualizar, que abre a loja certa em cada plataforma | — |
+| A4 | ✅ **Resolvida em 17/11/2026.** Antes, nenhum middleware conferia o `X-App-Version` | — | Nas rotas `/app/*` e `/auth/app/*`, a API responde `426 app_desatualizado` com `detalhes.versaoMinima` abaixo de `APP_VERSAO_MINIMA`, antes da autenticação. O app manda sempre a versão nativa (`Application.nativeApplicationVersion`, não a do OTA), e o `src/api/cliente.ts` manda o `X-App-Version`; a tela de atualizar no `426` ainda não existe (pendente no documento 04) | — |
 | A5 | ✅ **Resolvida em 17/11/2026.** Antes, o push saía com `sound: 'default'` e sem `channelId` | — | A `oferta.nova` sai com `channelId: 'ofertas'`, `sound: 'oferta.wav'`, `interruptionLevel: 'time-sensitive'` e prioridade alta. Os outros pushes (hoje, `rota.transferida`) saem com `channelId: 'avisos'`, sem som. **O app precisa criar os dois canais** (`ofertas` com importância máxima e o som; `avisos` com importância alta e sem som) antes de pedir o token: no Android, uma notificação de canal inexistente não aparece | — |
 | A6 | ✅ **Resolvida em 18/11/2026.** Antes, sair do app não desativava o token de push, e o aparelho continuava recebendo as ofertas daquele motoboy | — | `POST /app/dispositivo/desativar` com o `expoToken`, chamado ao sair e antes do `/auth/logout`. Só desativa o token do próprio usuário | — |
 
@@ -67,7 +67,7 @@ Achadas conferindo o contrato contra as telas do documento 02.
 | Tipo de conta | **Organização** (exige D-U-N-S). Uma conta **pessoal** nova precisa de um teste fechado com 12 testadores por 14 dias seguidos antes de publicar | **Organização** (também exige D-U-N-S), para a loja mostrar "Zanart" e não o nome de uma pessoa |
 | Build | EAS Build ou local (Android Studio no Windows) | **Só EAS Build** (nuvem), porque não há Mac |
 | Teste no aparelho | Build de desenvolvimento (`expo-dev-client`) por APK | Build de desenvolvimento num iPhone **registrado** (`eas device:create`), que exige a conta paga |
-| Expo Go serve? | Não para o projeto todo | **Não**: GPS em segundo plano, som próprio de push e módulos nativos exigem o build de desenvolvimento |
+| Expo Go serve? | Só para a interface, desde o SDK 58 (`npx expo start --go`); sem GPS em segundo plano, push e mapa | Igual |
 | Credenciais de push | FCM v1 (projeto Firebase + chave de conta de serviço enviada ao EAS) | Chave APNs (`.p8`), que o EAS gera e guarda |
 
 Também na M0:
@@ -89,7 +89,7 @@ Também na M0:
 | O que fazer | Conferir a precisão concedida ao abrir o turno e **recusar abrir o turno** com uma tela explicando, como no caso da localização negada | Igual. No iOS, dá também para pedir precisão temporária |
 | Ajustes para não pausar | `timeInterval` e `distanceInterval` definidos | `pausesUpdatesAutomatically: false` e `activityType: OtherNavigation`. Sem isso, o iOS pausa o GPS quando a moto para no semáforo |
 | Quem mata o app | **Economia de bateria das fabricantes** (Xiaomi, Samsung, Motorola), que encerram o serviço mesmo com a notificação fixa. É o risco nº 1 no Android barato | O sistema suspende o app, mas a localização em segundo plano bem configurada continua |
-| Mitigação | Tela de onboarding por fabricante, levando a Ajustes → Bateria → "Sem restrições" (`expo-intent-launcher`) | Nenhuma além da configuração acima |
+| Mitigação | Tela de onboarding por fabricante, levando a a lista "Otimização de bateria" (`Linking.sendIntent`), com a leitura pelo `expo-battery`, exigida para abrir o turno | Nenhuma além da configuração acima |
 
 > A medição de bateria da M8 precisa ser feita **nos dois sistemas**: o consumo e o comportamento são diferentes.
 
@@ -104,7 +104,7 @@ Também na M0:
 
 **Consequência para o design:** com o app em segundo plano, a oferta chega como **notificação de alta prioridade com som**. O motoboy toca nela e vai direto para `oferta/[id]` (deep link `motodelivery://`). O texto do documento 02 §3 precisa ser ajustado: a tela cheia por cima vale só com o app aberto.
 
-O socket não funciona com o app em segundo plano em nenhum dos dois sistemas, como o documento 04 já prevê. No iOS isso é ainda mais rígido, porque o app é suspenso em segundos. Por isso o canal e o som do push (A5, já entregue) e o push de `entrega.atualizada` (documento 04 §5, ainda pendente) têm mais peso com iPhone.
+O socket não funciona com o app em segundo plano em nenhum dos dois sistemas, como o documento 04 já prevê. No iOS isso é ainda mais rígido, porque o app é suspenso em segundos. Por isso o canal e o som do push (A5, já entregue) e o push de `entrega.atualizada` (entregue em 18/11/2026, §2) têm mais peso com iPhone.
 
 ### 4.4 Armazenamento e sessão (afeta a M1)
 

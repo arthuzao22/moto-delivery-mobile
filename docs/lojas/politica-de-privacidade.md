@@ -26,8 +26,8 @@ Encarregado de dados (DPO) da Zanart: [nome], [e-mail].
 | Nome e e-mail | No convite e no login | Identificar você e dar acesso à conta |
 | **Localização precisa** (posição, velocidade e precisão do GPS) | **Só com o turno aberto**, inclusive com o app fechado ou a tela apagada | Mostrar à central e aos restaurantes onde você está, distribuir as entregas por proximidade e registrar o trajeto |
 | Nível da bateria | Junto com cada ponto de localização, no turno | Avisar a central quando o celular pode desligar |
-| Token de notificação, sistema (Android ou iOS) e versão do app | Ao entrar | Enviar as ofertas de rota e os avisos |
-| Registros das entregas | Ao usar o app no turno | Situação de cada parada, horários, pagamentos recebidos, ocorrências e comprovantes de entrega |
+| Token de notificação, sistema (Android ou iOS), versão do app e um identificador da instalação | A cada abertura do app (o token, com a notificação permitida) e no login (o identificador) | Enviar as ofertas de rota e os avisos |
+| Registros das entregas | Ao usar o app no turno | Situação de cada parada, horários, posição no momento de cada ação, pagamentos recebidos e ocorrências |
 | Dados de clientes das entregas (nome, telefone, endereço) | Recebidos da Empresa, durante a rota | Fazer a entrega. Você vê esses dados só enquanto a parada está em andamento |
 
 O app **não** acessa contatos, fotos da galeria, microfone ou outros apps. Também não usa os dados
@@ -35,7 +35,8 @@ para publicidade e não os vende.
 
 ## 3. Localização fora do turno
 
-Com o turno fechado ou em pausa, o app **não envia** sua localização. A coleta começa quando você
+Com o turno fechado, o app **não envia** sua localização. Em pausa, o turno continua aberto e a
+localização continua sendo enviada. A coleta começa quando você
 inicia o turno e para quando você o encerra. Enquanto ela acontece, o Android mostra a notificação
 fixa "Turno aberto" e o iPhone mostra o indicador azul na barra de status.
 
@@ -47,7 +48,8 @@ fixa "Turno aberto" e o iPhone mostra o indicador azul na barra de status.
   Perfil → "Restaurantes que veem sua localização".
 - **Fornecedores de infraestrutura** que hospedam e entregam o serviço, só para isso: [hospedagem da
   API, banco de dados, armazenamento de arquivos, Expo (notificações e atualizações), Google/Apple
-  (envio de notificações), e-mail transacional]. [Conferir a lista com a infraestrutura atual.]
+  (envio de notificações), e-mail transacional, OpenFreeMap (mapas do Início: recebe o endereço IP e a
+  área vista no mapa, nunca a sua posição)]. [Conferir a lista com a infraestrutura atual.]
 
 ## 5. Por quanto tempo guardamos
 
