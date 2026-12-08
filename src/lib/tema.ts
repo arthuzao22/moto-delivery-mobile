@@ -60,3 +60,6 @@ export const COR_DO_PLACEHOLDER = 'hsl(0, 0%, 53.3%)';
 
 /** Ícone e rótulo da aba ativa: o laranja da marca, o mesmo nos dois temas. */
 export const COR_DA_ABA_ATIVA = 'hsl(18.1, 100%, 50%)';
+
+/** O laranja da marca (Signal Orange, #FF4D00), igual nos dois temas: símbolo e destaques. */
+export const COR_DA_MARCA = 'hsl(18.1, 100%, 50%)';

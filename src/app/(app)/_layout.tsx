@@ -23,7 +23,9 @@ export default function LayoutDoApp(): ReactNode {
   useGpsDoTurno(turnoAberto);
   useAberturaPeloPush();
   useFilaEmSegundoPlano();
-  useBloqueioPorCima(localizacao.bloqueio !== null && localizacao.bloqueio !== undefined);
+  // Só com o turno aberto: fora dele o app não usa a localização, e as lojas não aceitam um app que
+  // trava inteiro sem uma permissão (Apple 5.1.1; Google, localização em segundo plano).
+  useBloqueioPorCima(turnoAberto && localizacao.bloqueio !== null && localizacao.bloqueio !== undefined);
   return (
     <ProvedorDaLocalizacao valor={localizacao}>
       <Stack screenOptions={{ headerShown: false }}>
@@ -53,8 +55,8 @@ export default function LayoutDoApp(): ReactNode {
 }
 
 /**
- * Sem localização ligada e permitida, nenhuma tela do app pode ser usada (a fila e o socket seguem
- * acima). O bloqueio é uma tela empilhada por cima de tudo, inclusive das modais do iPhone, sem
+ * Com o turno aberto e sem localização ligada e permitida, nenhuma tela do app pode ser usada (a fila
+ * e o socket seguem acima). O bloqueio é uma tela empilhada por cima de tudo, inclusive das modais do iPhone, sem
  * desmontar as de baixo: desligar o GPS por um instante não apaga o pagamento que estava sendo
  * digitado. Se outra tela abrir por cima dele (oferta pelo socket), o bloqueio volta para o topo.
  */

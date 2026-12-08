@@ -86,7 +86,8 @@ module.exports = ({ config }) => {
     /** Vai no X-App-Version: abaixo do APP_VERSAO_MINIMA da API (hoje 1.0.0), tudo dá 426. */
     // 1.1.0: entrou o MapLibre (código nativo). Como o runtimeVersion segue a versão, a build nova não
     // recebe atualização pelo ar feita para a 1.0.0, nem o contrário.
-    version: '1.1.0',
+    // 1.2.0: Expo SDK 58 (React Native 0.88), também nativo; mesma separação de atualizações.
+    version: '1.2.0',
     orientation: 'portrait',
     icon: './assets/icon.png',
     userInterfaceStyle: 'automatic',
@@ -99,6 +100,19 @@ module.exports = ({ config }) => {
       bundleIdentifier: `${IDENTIFICADOR}${sufixo.id}`,
       supportsTablet: false,
       infoPlist: rede.ios,
+      // O push da oferta sai com interruptionLevel "time-sensitive" (documento 05 §4.3): sem esta
+      // autorização, o iOS o trata como comum e o "Não perturbe" o segura.
+      entitlements: { 'com.apple.developer.usernotifications.time-sensitive': true },
+      // Privacy Manifest (exigido pela App Store): o Expo junta o dos módulos; o app declara o
+      // UserDefaults, que o AsyncStorage usa (documento 05 §4.7).
+      privacyManifests: {
+        NSPrivacyAccessedAPITypes: [
+          {
+            NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryUserDefaults',
+            NSPrivacyAccessedAPITypeReasons: ['CA92.1'],
+          },
+        ],
+      },
     },
     android: {
       package: `${IDENTIFICADOR}${sufixo.id}`,

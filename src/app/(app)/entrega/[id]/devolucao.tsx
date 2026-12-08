@@ -8,6 +8,7 @@ import { mensagemDaDevolucao } from '@/api/mensagens-de-erro';
 import { useAcoesDaRota } from '@/api/rota';
 import { BarraDeAcao } from '@/components/app/barra-de-acao';
 import { ErroDaAcao } from '@/components/app/rota/acoes-comuns';
+import { Aviso } from '@/components/ui/aviso';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { codigoDigitado } from '@/lib/cronometro';
@@ -97,11 +98,5 @@ export default function Devolucao(): ReactNode {
 /** O erro com as tentativas que restam; os demais seguem o texto comum pelo `codigo`. */
 function ErroDaDevolucao({ erro }: { readonly erro: unknown }): ReactNode {
   if (!ehErroDaApi(erro)) return <ErroDaAcao erro={erro} />;
-  return (
-    <View accessibilityLiveRegion="polite" className="rounded-2xl border border-destructive p-4">
-      <Text className="text-destructive">
-        {mensagemDaDevolucao(erro.codigo, erro.detalhes, erro.message)}
-      </Text>
-    </View>
-  );
+  return <Aviso texto={mensagemDaDevolucao(erro.codigo, erro.detalhes, erro.message)} />;
 }

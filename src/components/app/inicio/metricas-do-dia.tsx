@@ -36,6 +36,7 @@ export function MetricasDoDia(): ReactNode {
         valor={emMaos === null ? null : formatarReais(emMaos)}
         destaque={emMaos !== null && emMaos !== '0.00'}
         detalhe="A acertar no fim do turno"
+        className="flex-none"
       />
     </View>
   );

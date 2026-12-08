@@ -17,11 +17,16 @@ export function CartaoDeMetrica(props: {
   readonly icone: LucideIcon;
   readonly detalhe?: string;
   readonly destaque?: boolean;
+  /**
+   * Sozinho numa coluna, passe `flex-none`: o `flex-1` (feito para dividir a linha) zera a altura do
+   * card dentro de um ScrollView e o card de baixo fica por cima dele.
+   */
+  readonly className?: string;
 }): ReactNode {
-  const { rotulo, valor, icone: Icone, detalhe, destaque = false } = props;
+  const { rotulo, valor, icone: Icone, detalhe, destaque = false, className } = props;
   const cores = useCores();
   return (
-    <Card className={cn('flex-1 gap-1 p-4', destaque && 'border-attention/50 bg-attention/5')}>
+    <Card className={cn('flex-1 gap-1 p-4', destaque && 'border-attention/50 bg-attention/5', className)}>
       <View className="flex-row items-center gap-2">
         <View className="h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
           <Icone color={cores.brandText} size={TAMANHO_DO_ICONE} strokeWidth={2} />

@@ -1,10 +1,10 @@
 import type { SituacaoDaPermissao } from './rastreamento';
 
 /**
- * O app só funciona com a localização ligada e permitida: sem ela o turno fica sem trilha, a central
- * perde o motoboy de vista e a distribuição por proximidade erra. Além da permissão, o GPS do aparelho
- * (o botão "Localização" do sistema) precisa estar ligado: com ele desligado a permissão continua
- * concedida e nenhum ponto chega.
+ * Com o turno aberto, o app só funciona com a localização ligada e permitida: sem ela o turno fica sem
+ * trilha, a central perde o motoboy de vista e a distribuição por proximidade erra. Além da permissão,
+ * o GPS do aparelho (o botão "Localização" do sistema) precisa estar ligado: com ele desligado a
+ * permissão continua concedida e nenhum ponto chega. Fora do turno, nada é bloqueado.
  */
 export type SituacaoDaLocalizacao = SituacaoDaPermissao | 'gps_desligado';
 
@@ -31,12 +31,13 @@ interface Contexto {
 const BLOQUEIOS: Record<Exclude<SituacaoDaLocalizacao, 'ok'>, Omit<Bloqueio, 'acao' | 'botao'>> = {
   gps_desligado: {
     titulo: 'Ligue a localização',
-    texto: 'O GPS do celular está desligado. Sem ele o app não marca seu trajeto e a central não vê você.',
+    texto:
+      'Seu turno está aberto e o GPS do celular está desligado. Sem ele o app não marca seu trajeto e a central não vê você.',
   },
   negada: {
     titulo: 'Permita a localização',
     texto:
-      'O app precisa da sua localização para funcionar: é ela que marca o trajeto e mostra você no mapa.',
+      'Com o turno aberto, o app precisa da sua localização: é ela que marca o trajeto e mostra você no mapa.',
   },
   aproximada: {
     titulo: 'Use a localização precisa',
@@ -45,7 +46,7 @@ const BLOQUEIOS: Record<Exclude<SituacaoDaLocalizacao, 'ok'>, Omit<Bloqueio, 'ac
   sem_segundo_plano: {
     titulo: 'Permita "o tempo todo"',
     texto:
-      'Para marcar o trajeto com a tela desligada, a localização do app precisa ser permitida o tempo todo.',
+      'Para marcar o trajeto com a tela desligada, a localização precisa ser permitida o tempo todo. Só é usada enquanto o turno estiver aberto.',
   },
 };
 

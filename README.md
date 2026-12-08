@@ -1,12 +1,16 @@
 # moto-delivery-mobile
 
-App do motoboy (Android e iOS). Expo SDK 57, Expo Router, TypeScript estrito, NativeWind v4 com os
+App do motoboy (Android e iOS). Expo SDK 58, Expo Router, TypeScript estrito, NativeWind v4 com os
 tokens da Zanart e RN Reusables. Planos em `docs/frontend/` (o 04 diz a ordem; o 05, o que muda por
 plataforma).
 
 ## Rodar no celular
 
-O app não roda no Expo Go (GPS em segundo plano, som próprio de push e módulos nativos exigem o
+Para mexer na interface, dá para usar o Expo Go (SDK 58), sem build: `npx expo start --go`. Lá
+ficam de fora o GPS em segundo plano, o push e o mapa (MapLibre), que mostra só o próximo destino
+em texto.
+
+Para testar tudo, o app não roda no Expo Go (GPS em segundo plano, som próprio de push e módulos nativos exigem o
 build de desenvolvimento). Uma vez por máquina e por conta:
 
 ```bash
