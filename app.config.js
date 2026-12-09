@@ -123,6 +123,18 @@ module.exports = ({ config }) => {
         monochromeImage: './assets/android-icon-monochrome.png',
       },
       predictiveBackGestureEnabled: false,
+      // Permissões que as bibliotecas trazem e o app não usa (nem câmera, nem arquivos, nem sobreposição).
+      // Tirá-las evita declarações e perguntas na revisão da Play. O build de desenvolvimento fica com
+      // elas, porque o menu de desenvolvimento pode usar a sobreposição.
+      blockedPermissions:
+        variante === 'development'
+          ? []
+          : [
+              'android.permission.SYSTEM_ALERT_WINDOW',
+              'android.permission.READ_EXTERNAL_STORAGE',
+              'android.permission.WRITE_EXTERNAL_STORAGE',
+              'android.permission.DUMP',
+            ],
     },
     plugins: [
       'expo-router',

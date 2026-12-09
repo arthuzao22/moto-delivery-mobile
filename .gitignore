@@ -44,3 +44,8 @@ yarn-error.*
 .env
 .env*
 !.env*.example
+
+# Artefatos de build baixados do EAS (.aab/.apk)
+builds/
+# Prints originais do celular (dados de clientes sem borrar): só as versões tratadas vão para o git
+docs/lojas/google-play/brutas/WhatsApp*
