@@ -22,7 +22,7 @@
       },
       "env": {
         "APP_VARIANT": "preview",
-        "EXPO_PUBLIC_API_URL": "https://motofrete-api-uesv.onrender.com"
+        "EXPO_PUBLIC_API_URL": "https://api-zgo.zanart.com.br"
       }
     },
     "production": {
@@ -31,7 +31,7 @@
       "autoIncrement": true,
       "env": {
         "APP_VARIANT": "production",
-        "EXPO_PUBLIC_API_URL": "https://motofrete-api-uesv.onrender.com"
+        "EXPO_PUBLIC_API_URL": "https://api-zgo.zanart.com.br"
       }
     }
   },
