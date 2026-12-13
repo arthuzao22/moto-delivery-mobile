@@ -99,6 +99,9 @@ module.exports = ({ config }) => {
     ios: {
       bundleIdentifier: `${IDENTIFICADOR}${sufixo.id}`,
       supportsTablet: false,
+      // Só HTTPS do próprio sistema: isento da declaração de exportação de criptografia. Sem isto, o
+      // App Store Connect pergunta a cada build e ela fica parada antes do TestFlight.
+      config: { usesNonExemptEncryption: false },
       infoPlist: rede.ios,
       // O push da oferta sai com interruptionLevel "time-sensitive" (documento 05 §4.3): sem esta
       // autorização, o iOS o trata como comum e o "Não perturbe" o segura.
