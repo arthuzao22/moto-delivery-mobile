@@ -10,7 +10,8 @@ import { useCores } from '@/lib/provedor-de-tema';
  * Divulgação exigida pelo Google Play antes do pedido de localização em segundo plano: o que é
  * coletado, para quê e que segue com o app fechado. O mesmo texto vai na declaração do Play Console
  * e nas notas da revisão da Apple. O botão diz "Continuar", não "Permitir" (Apple 5.1.1(iv)): quem
- * pergunta é o sistema, logo depois.
+ * pergunta é o sistema, logo depois. Sem `cancelar` (iOS) não há "Agora não": a Apple exige que o aviso
+ * leve sempre ao pedido do sistema, onde a pessoa pode recusar.
  */
 export const TEXTO_DA_DIVULGACAO = `O ${NOME_DO_PRODUTO} coleta a localização do seu celular para mostrar à central e aos restaurantes parceiros onde você está e para registrar o trajeto das entregas, inclusive com o app fechado ou fora de uso. A coleta acontece só enquanto o turno estiver aberto e para quando você encerra o turno.`;
 
@@ -21,7 +22,7 @@ export function AvisoDeLocalizacao({
   cancelar,
 }: {
   readonly continuar: () => void;
-  readonly cancelar: () => void;
+  readonly cancelar?: () => void;
 }): ReactNode {
   const cores = useCores();
   return (
@@ -43,9 +44,11 @@ export function AvisoDeLocalizacao({
         <Button onPress={continuar}>
           <Text>Continuar</Text>
         </Button>
-        <Button variante="fantasma" onPress={cancelar}>
-          <Text>Agora não</Text>
-        </Button>
+        {cancelar === undefined ? null : (
+          <Button variante="fantasma" onPress={cancelar}>
+            <Text>Agora não</Text>
+          </Button>
+        )}
       </View>
     </View>
   );

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useRouter } from 'expo-router';
-import { Linking, ScrollView, View } from 'react-native';
+import { Linking, Platform, ScrollView, View } from 'react-native';
 import { ehErroDaApi } from '@/api/erro-da-api';
 import {
   EconomiaDeBateria,
@@ -157,7 +157,7 @@ function Acoes({ estado }: { readonly estado: Estado }): ReactNode {
             setDivulgando(false);
             abrir.mutate();
           }}
-          cancelar={() => setDivulgando(false)}
+          {...(Platform.OS === 'ios' ? {} : { cancelar: () => setDivulgando(false) })}
         />
       </BarraDeAcao>
     );
