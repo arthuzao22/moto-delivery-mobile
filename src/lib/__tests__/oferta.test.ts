@@ -27,11 +27,11 @@ describe('contagem da oferta', () => {
 
 describe('erroEncerraAOferta', () => {
   it('recusa da API (outro aceitou, expirou, não existe) encerra', () => {
-    expect([404, 409, 422].map(erroEncerraAOferta)).toEqual([true, true, true]);
+    expect([404, 409, 422].map((status) => erroEncerraAOferta(status, 'x'))).toEqual([true, true, true]);
   });
 
   it('sem sinal, servidor fora, limite ou app desatualizado não encerram', () => {
-    expect([0, 401, 426, 429, 500, 503].map(erroEncerraAOferta)).toEqual([
+    expect([0, 401, 426, 429, 500, 503].map((status) => erroEncerraAOferta(status, 'x'))).toEqual([
       false,
       false,
       false,
@@ -39,5 +39,10 @@ describe('erroEncerraAOferta', () => {
       false,
       false,
     ]);
+  });
+
+  it('o toque anterior ainda em andamento não encerra; outro 409 encerra', () => {
+    expect(erroEncerraAOferta(409, 'requisicao_em_andamento')).toBe(false);
+    expect(erroEncerraAOferta(409, 'oferta_indisponivel')).toBe(true);
   });
 });

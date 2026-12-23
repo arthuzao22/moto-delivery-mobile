@@ -9,6 +9,7 @@ import {
   descricaoDoConflito,
   desfechoDo,
   esperaDaTentativa,
+  tentativaAbandonada,
   type AcaoNaFila,
   type ConfirmacaoNoPainel,
 } from './regras';
@@ -96,11 +97,25 @@ async function jaResolvida(acao: AcaoNaFila, fila: readonly AcaoNaFila[], corpo:
   publicar({ confirmadas: comConfirmada(estado.confirmadas, confirmacao) });
 }
 
-/** Uma ação: concluída, já resolvida ou em conflito sai da fila; sem sinal, devolve false e a rodada para. */
+/** A primeira da fila, enquanto a API responde que a tentativa anterior dela ainda não terminou. */
+let emEspera: { readonly id: number; readonly desde: number } | null = null;
+
+/** Continua esperando a tentativa anterior (mesma chave), até o limite de `tentativaAbandonada`. */
+function aindaEspera(acao: AcaoNaFila): boolean {
+  const agora = Date.now();
+  if (emEspera?.id !== acao.id) emEspera = { id: acao.id, desde: agora };
+  return !tentativaAbandonada(emEspera.desde, agora);
+}
+
+/**
+ * Uma ação: concluída, já resolvida ou em conflito sai da fila; sem sinal ou com a tentativa anterior
+ * ainda em andamento, devolve false e a rodada para.
+ */
 async function processar(acao: AcaoNaFila, fila: readonly AcaoNaFila[]): Promise<boolean> {
   const { status, corpo } = await enviar(acao);
   const desfecho = desfechoDo(status, corpo);
   if (desfecho === 'tentar_depois') return false;
+  if (desfecho === 'em_andamento' && aindaEspera(acao)) return false;
   if (desfecho === 'concluida') {
     desfechos.set(acao.id, { situacao: 'concluida' });
     await remover([acao.id]);

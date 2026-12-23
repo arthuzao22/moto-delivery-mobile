@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AcaoNaFila } from '../regras';
 
 /**
@@ -11,10 +11,15 @@ interface Memoria {
 }
 interface Rede {
   enviados: string[];
+  chaves: (string | null)[];
   resposta: (caminho: string) => { status: number; corpo: unknown };
 }
 const memoria = vi.hoisted((): Memoria => ({ acoes: [], proximoId: 1 }));
-const rede = vi.hoisted((): Rede => ({ enviados: [], resposta: () => ({ status: 200, corpo: {} }) }));
+const rede = vi.hoisted((): Rede => ({
+  enviados: [],
+  chaves: [],
+  resposta: () => ({ status: 200, corpo: {} }),
+}));
 
 vi.mock('../armazem-da-fila', () => ({
   guardar: async (acao: Omit<AcaoNaFila, 'id'>) => {
@@ -34,6 +39,7 @@ vi.mock('@/api/cliente', () => ({
   fetchDaApi: async (requisicao: Request) => {
     const caminho = new URL(requisicao.url).pathname;
     rede.enviados.push(caminho);
+    rede.chaves.push(requisicao.headers.get('Idempotency-Key'));
     const { status, corpo } = rede.resposta(caminho);
     return new Response(JSON.stringify(corpo), { status });
   },
@@ -144,5 +150,50 @@ describe('envio da fila: entrega confirmada no painel', () => {
     await expect(enfileirar(naEntrega('a', 'entregar'))).resolves.toBe('ja_resolvida');
     expect(lerEstado().conflito).toBeNull();
     expect(lerEstado().confirmadas).toEqual([{ entregaId: 'a', divergente: false }]);
+  });
+});
+
+describe('envio da fila: tentativa anterior ainda em andamento', () => {
+  const emAndamento = { status: 409, corpo: { erro: { codigo: 'requisicao_em_andamento', mensagem: 'x' } } };
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    memoria.acoes = [];
+    rede.enviados = [];
+    rede.chaves = [];
+    rede.resposta = () => emAndamento;
+    dispensarConflito();
+    dispensarConfirmadas();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('a ação fica na fila, sem conflito, e repete com a mesma chave até a API responder', async () => {
+    await expect(enfileirar(naEntrega('a', 'entregar'))).resolves.toBe('pendente');
+    guardarSemEnviar([naEntrega('b', 'cheguei')]);
+    expect(lerEstado().conflito).toBeNull();
+
+    rede.resposta = () => ({ status: 200, corpo: {} });
+    await enviarFila();
+
+    expect(rede.chaves).toEqual(['a-entregar', 'a-entregar', 'b-cheguei']);
+    expect(memoria.acoes).toEqual([]);
+    expect(lerEstado().conflito).toBeNull();
+  });
+
+  it('presa além do limite (a API caiu no meio), vira conflito e libera as ações dos outros grupos', async () => {
+    guardarSemEnviar([naEntrega('a', 'entregar'), naEntrega('b', 'contato', 'contato')]);
+    rede.resposta = (caminho) => (caminho.includes('/a/') ? emAndamento : { status: 200, corpo: {} });
+
+    await enviarFila();
+    expect(memoria.acoes).toHaveLength(2);
+
+    vi.setSystemTime(Date.now() + 180_000);
+    await enviarFila();
+
+    expect(memoria.acoes).toEqual([]);
+    expect(rede.enviados.at(-1)).toBe('/app/entregas/b/contato');
+    expect(lerEstado().conflito?.descricao).toBe('entregar');
   });
 });

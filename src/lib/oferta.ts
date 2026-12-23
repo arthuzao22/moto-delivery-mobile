@@ -1,3 +1,5 @@
+import { CODIGO_EM_ANDAMENTO } from '@/fila/regras';
+
 const MS_POR_SEGUNDO = 1000;
 
 /** Segundos até a oferta expirar, nunca negativo. Zero fecha a tela. */
@@ -22,9 +24,11 @@ const STATUS_QUE_NAO_ENCERRAM: readonly number[] = [401, 408, 426, 429];
 
 /**
  * O erro de aceitar ou recusar encerra a oferta? Só a recusa da API (4xx: outro aceitou, expirou,
- * não existe). Sem sinal, prazo estourado ou erro do servidor, a oferta pode ainda valer: a tela fica
- * aberta para tentar de novo, em vez de dizer "Oferta encerrada".
+ * não existe). Sem sinal, prazo estourado, erro do servidor ou o toque anterior ainda em andamento
+ * (`requisicao_em_andamento`), a oferta pode ainda valer: a tela fica aberta para tentar de novo, em
+ * vez de dizer "Oferta encerrada".
  */
-export function erroEncerraAOferta(status: number): boolean {
+export function erroEncerraAOferta(status: number, codigo: string): boolean {
+  if (codigo === CODIGO_EM_ANDAMENTO) return false;
   return status >= 400 && status < 500 && !STATUS_QUE_NAO_ENCERRAM.includes(status);
 }

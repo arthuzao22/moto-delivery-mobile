@@ -10,6 +10,7 @@ import {
   ehRegistroDePagamento,
   entregaDoCaminho,
   esperaDaTentativa,
+  tentativaAbandonada,
   type AcaoNaFila,
 } from '../regras';
 
@@ -184,6 +185,22 @@ describe('fila: nova tentativa e conflito', () => {
 describe('fila: prazo estourado no caminho', () => {
   it('408 de um proxy não descarta a ação', () => {
     expect(desfechoDo(408)).toBe('tentar_depois');
+  });
+});
+
+describe('fila: tentativa anterior ainda em andamento', () => {
+  it('409 requisicao_em_andamento não é conflito: o resultado ainda não é conhecido', () => {
+    const corpo = { erro: { codigo: 'requisicao_em_andamento', mensagem: 'x' } };
+    expect(desfechoDo(409, corpo)).toBe('em_andamento');
+  });
+
+  it('espera até 3 min; depois disso a API abandonou a tentativa', () => {
+    expect([0, 60_000, 179_999, 180_000].map((agora) => tentativaAbandonada(0, agora))).toEqual([
+      false,
+      false,
+      false,
+      true,
+    ]);
   });
 });
 

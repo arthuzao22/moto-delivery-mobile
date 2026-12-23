@@ -68,7 +68,7 @@ export default function TelaDaOferta(): ReactNode {
     );
   }
   const erro = aceitar.error ?? recusar.error;
-  const encerrou = erro !== null && ehErroDaApi(erro) && erroEncerraAOferta(erro.status);
+  const encerrou = erro !== null && ehErroDaApi(erro) && erroEncerraAOferta(erro.status, erro.codigo);
   if (oferta === null || encerrou || segundosRestantes(oferta.expiraEm, agora) === 0) {
     return <Indisponivel motivo={motivoDoFim(oferta, encerrou ? erro : null, agora)} aoVoltar={fechar} />;
   }

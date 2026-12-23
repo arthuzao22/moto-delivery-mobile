@@ -142,7 +142,7 @@ Durações para um desenvolvedor só, em dias úteis. Cada fase é testada num c
   - cada toque grava `{ rota, corpo, Idempotency-Key, eventoEm, posicao }` na hora;
   - a tela avança na mesma hora, de forma otimista;
   - o selo `sync-badge` mostra "2 ações aguardando sinal".
-- **Reenvio** em ordem, quando a conexão volta (`@react-native-community/netinfo`). A mesma chave nunca gera ação dupla, porque a API guarda a idempotência por 48 h.
+- **Reenvio** em ordem, quando a conexão volta (`@react-native-community/netinfo`). A mesma chave nunca gera ação dupla, porque a API guarda a idempotência por 48 h. Em `409 requisicao_em_andamento` a ação fica na fila e repete com a mesma chave por até 3 min; depois disso vira conflito, para não travar a fila.
 - **Conflito ao reenviar** (409 ou 422): para a fila daquela rota, busca `/app/inicio` de novo e mostra o que aconteceu (exemplo: "A central cancelou esta entrega enquanto você estava sem sinal").
 - **O que não entra na fila:** aceitar e recusar oferta. Sem sinal, o botão fica desabilitado com o aviso "precisa de internet".
 

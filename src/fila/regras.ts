@@ -20,8 +20,9 @@ export interface AcaoNaFila {
 /**
  * `ja_resolvida`: a entrega foi confirmada no painel (restaurante ou central) enquanto a ação
  * esperava o sinal. Não é erro do motoboy: a ação sai da fila sem alarme e sem derrubar as outras paradas.
+ * `em_andamento`: uma tentativa anterior com a mesma chave ainda está sendo processada pela API.
  */
-export type Desfecho = 'concluida' | 'tentar_depois' | 'conflito' | 'ja_resolvida';
+export type Desfecho = 'concluida' | 'tentar_depois' | 'em_andamento' | 'conflito' | 'ja_resolvida';
 
 const STATUS_NAO_AUTENTICADO = 401;
 const STATUS_LIMITE = 429;
@@ -35,6 +36,12 @@ const STATUS_SUCESSO_MAXIMO = 299;
 const STATUS_CONFLITO = 409;
 /** O código que a API devolve em toda ação de parada depois da confirmação pelo painel. */
 export const CODIGO_CONFIRMADA_NO_PAINEL = 'entrega_confirmada_no_painel';
+/** A primeira tentativa com esta chave ainda não terminou (ex.: o prazo do app estourou antes dela). */
+export const CODIGO_EM_ANDAMENTO = 'requisicao_em_andamento';
+const DESFECHO_DO_CONFLITO = new Map<string | null, Desfecho>([
+  [CODIGO_CONFIRMADA_NO_PAINEL, 'ja_resolvida'],
+  [CODIGO_EM_ANDAMENTO, 'em_andamento'],
+]);
 
 /** O `erro` do corpo de resposta (`{ erro: { codigo, detalhes } }`), se vier nessa forma. */
 function erroDoCorpo(corpo: unknown): object | null {
@@ -78,15 +85,14 @@ export function confirmacaoDoCorpo(acao: AcaoNaFila, corpo: unknown): Confirmaca
 /**
  * O que fazer com a ação depois de uma tentativa. Sem resposta (sem rede), 401 (a sessão se resolve
  * à parte), 408, 426 (app desatualizado), 429 e erro do servidor: tenta depois. 409
- * `entrega_confirmada_no_painel`: já resolvida no painel. Outro 4xx: a API recusou de vez (estado
+ * `entrega_confirmada_no_painel`: já resolvida no painel. 409 `requisicao_em_andamento`: o resultado
+ * ainda não é conhecido, então a ação fica e repete com a mesma chave. Outro 4xx: a API recusou de vez (estado
  * mudou, regra), então é conflito e a ação sai da fila.
  */
 export function desfechoDo(status: number | null, corpo: unknown = null): Desfecho {
   if (status === null) return 'tentar_depois';
   if (status <= STATUS_SUCESSO_MAXIMO) return 'concluida';
-  if (status === STATUS_CONFLITO && codigoDoCorpo(corpo) === CODIGO_CONFIRMADA_NO_PAINEL) {
-    return 'ja_resolvida';
-  }
+  if (status === STATUS_CONFLITO) return DESFECHO_DO_CONFLITO.get(codigoDoCorpo(corpo)) ?? 'conflito';
   if (
     status === STATUS_NAO_AUTENTICADO ||
     status === STATUS_APP_DESATUALIZADO ||
@@ -97,6 +103,17 @@ export function desfechoDo(status: number | null, corpo: unknown = null): Desfec
     return 'tentar_depois';
   }
   return status >= STATUS_CLIENTE ? 'conflito' : 'tentar_depois';
+}
+
+/**
+ * Até quando esperar uma tentativa em andamento, bem acima do que uma requisição leva. Se a API caiu
+ * no meio dela, a chave fica presa por 48 h: sem limite, essa ação travaria a fila inteira.
+ */
+const LIMITE_EM_ANDAMENTO_MS = 180_000;
+
+/** A tentativa em andamento desde `desde` foi abandonada pela API? */
+export function tentativaAbandonada(desde: number, agora: number): boolean {
+  return agora - desde >= LIMITE_EM_ANDAMENTO_MS;
 }
 
 /** As ações que dependem da que deu conflito: as seguintes do mesmo grupo, que a API também recusaria. */
